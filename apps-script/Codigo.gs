@@ -4,7 +4,7 @@
  * - Pestaña "Datos": una fila por documento (clave, JSON, fecha de actualización).
  * - Pestaña "Claves": el PIN de cada socio. Esta pestaña NUNCA se envía a la página.
  *
- * Lectura (GET): cualquiera con la dirección ve los datos (sin PINs).
+ * Lectura (GET): sin parámetros sirve la página (archivo Pagina.html); con ?api=1 devuelve los datos (sin PINs).
  * Escritura (POST): exige persona + PIN.
  *   - Robledo (o Enrique) guarda la columna de Robledo.
  *   - Pacheco (o Enrique) guarda la columna de Pacheco.
@@ -35,8 +35,13 @@ function setup() {
   Logger.log('Listo. Los PIN están en la pestaña "Claves".');
 }
 
-function doGet() {
-  return json_({ ok: true, datos: todo_() });
+/** Sin parámetros: la página. Con ?api=1: los datos (sin PINs). */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.api) return json_({ ok: true, datos: todo_() });
+  return HtmlService.createHtmlOutputFromFile('Pagina')
+    .setTitle('La quiniela de la Three')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 function doPost(e) {

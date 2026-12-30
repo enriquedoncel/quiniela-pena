@@ -468,7 +468,7 @@ function ingest(d){
 const stamp=()=>{const d=new Date();return 'Actualizado a las '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
 async function load(){
   if(!API){$('estado').textContent='Falta conectar la hoja de Google: pon su dirección en config.js.';render();return}
-  try{const r=await fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'');ingest(j.datos);$('estado').textContent=stamp()}
+  try{const r=await fetch(API+(API.includes('?')?'&':'?')+'api=1&t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'');ingest(j.datos);$('estado').textContent=stamp()}
   catch(e){$('estado').textContent='No se pueden leer los datos ahora mismo. Prueba con «Actualizar».'}
   render();
 }
