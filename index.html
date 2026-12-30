@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La quiniela de la peña</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b120f);--ink:light-dark(#111614,#e8efea);--mute:light-dark(#5b6661,#98a79f);--line:light-dark(#dde4e0,#22312a);--card:light-dark(#f3f6f4,#111b16);--pitch:light-dark(#0e4a32,#0d3524);--acc:#ffd23f;--ok:light-dark(#127347,#47c084);--okbg:light-dark(#dff3e8,#123524);--ko:light-dark(#c0341d,#ff7b63);--kobg:light-dark(#fbe4df,#3a1913)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:6px}
+h3{font-size:19px;margin:22px 0 8px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:70ch}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--pitch);color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+textarea{padding:10px;width:100%;min-height:110px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:8px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.msg{color:var(--mute);font-size:14px;margin-left:10px}
+.note{font-size:14px;color:var(--mute)}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<style>
+.top{background:var(--pitch);color:#fff}
+.top h1{font-size:clamp(34px,5.4vw,54px)}
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.jsel{display:flex;gap:10px;align-items:center;font-weight:600}
+.top select,.top input{background:#fff;color:#111;border:0}
+.jsel select{min-width:150px}
+.state{margin:8px 0 0;color:rgba(255,255,255,.82);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px}
+.kpi{border-top:2px solid rgba(255,255,255,.28);padding-top:10px}
+.kpi b{display:block;font-size:clamp(32px,5vw,56px);font-stretch:115%;font-weight:800;line-height:1}
+.kpi span{display:block;color:rgba(255,255,255,.8);font-size:14px;margin-top:6px}
+.kpi small{color:rgba(255,255,255,.6);font-size:13px}
+.kpi.hot b{color:var(--acc)}
+.login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+.login input{width:120px}
+.login button{background:var(--acc);color:#111}
+.login .ghost{color:#fff;border-color:rgba(255,255,255,.4)}
+.login .msg{color:rgba(255,255,255,.85)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap">
+  <div class="bar">
+    <div><h1>La quiniela de la peña</h1><p class="state" id="estado">Cargando datos…</p></div>
+    <label class="jsel" for="jsel">Jornada <select id="jsel"></select></label>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b id="kModelo">–</b><span>acierto del modelo KNIME</span><small id="kModeloN"></small></div>
+    <div class="kpi"><b id="kRobledo">–</b><span>acierto de Robledo</span><small id="kRobledoN"></small></div>
+    <div class="kpi"><b id="kPacheco">–</b><span>acierto de Pacheco en los dudosos</span><small id="kPachecoN"></small></div>
+    <div class="kpi hot"><b id="kGan">–</b><span>ganancias hasta la fecha</span><small id="kGanN"></small></div>
+  </div>
+  <form class="login" id="loginForm">
+    <span id="loginOut">
+      <label for="lWho">Entrar como</label>
+      <select id="lWho"><option>Robledo</option><option>Pacheco</option><option>Enrique</option></select>
+      <input id="lPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN">
+      <button type="submit" id="lBtn">Entrar</button>
+    </span>
+    <span id="loginIn" hidden><b id="lName"></b> <button type="button" class="ghost" id="lOut">Salir</button></span>
+    <span class="msg" id="lMsg">Para ver no hace falta entrar. Para rellenar tu parte, entra con tu PIN.</span>
+  </form>
+</div>
+</header>
+
+<nav class="links scroll">
+<style>
+.links{display:flex;gap:4px;padding:8px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+.links a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px}
+.links a:hover{background:var(--card)}
+.links button{margin-left:auto;flex:none}
+@media(min-width:900px){.links{position:sticky;top:0}}
+</style>
+<a href="#boleto">Boleto</a><a href="#robledo">Columna de Robledo</a><a href="#pacheco">Columna de Pacheco</a><a href="#historial">Historial</a><a href="#caja">Caja</a><a href="#admin" id="navAdmin" hidden>Administración</a>
+<button type="button" class="ghost" id="reload">Actualizar</button>
+</nav>
+
+<section class="band" id="boleto">
+<style>
+.bol th:nth-child(n+4),.bol td:nth-child(n+4){text-align:center}
+.bol td.name{font-weight:600;white-space:nowrap}
+.bol td.n{color:var(--mute);width:28px}
+.bol .comp{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.bol th.sep,.bol td.sep{border-left:2px solid var(--line)}
+.s{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:8px;border:1px solid var(--line);font-weight:800;font-stretch:112%}
+.s.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.s.ko{background:var(--kobg);border-color:var(--ko);color:var(--ko);text-decoration:line-through}
+.s.pa{box-shadow:inset 0 -4px 0 var(--acc)}
+.s.real{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.s.none{color:var(--mute);font-weight:400;border-color:transparent}
+.s.ask{background:var(--acc);color:#111;border-color:var(--acc);font-size:12px;font-weight:700}
+.prob{min-width:130px}
+.prob .t{font-size:13px;color:var(--mute);white-space:nowrap}
+.prob .t b{color:var(--ink)}
+.stk{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:4px}
+.stk i{display:block}
+.stk i:nth-child(1){background:var(--pitch)}.stk i:nth-child(2){background:#9aa59f}.stk i:nth-child(3){background:#1f2a25}
+.dud{display:inline-block;font-size:12px;font-weight:700;background:var(--acc);color:#111;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.bol tfoot td{border-bottom:0;font-weight:700;padding-top:12px}
+.cat{display:block;font-size:12px;font-weight:700;color:var(--ok)}
+.pleno td{background:var(--card)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+</style>
+<div class="wrap">
+  <h2 id="bTitle">Boleto de la jornada</h2>
+  <p class="sub" id="bSub"></p>
+  <div id="bolBox" class="scroll"></div>
+  <div class="leg">
+    <span><i class="s ok">1</i> acierto</span><span><i class="s ko">X</i> fallo</span><span><i class="dud">dudoso</i> el modelo no llega al umbral</span><span><i class="s ask">falta</i> Pacheco aún no ha opinado</span><span><i class="s pa">2</i> signo que viene de Pacheco</span>
+  </div>
+  <p class="note" id="regla"></p>
+</div>
+</section>
+
+<section class="band" id="robledo" style="background:var(--card)">
+<style>
+.picks{display:grid;gap:8px}
+.pick{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.pick .n{color:var(--mute);font-weight:700}
+.pick .who{font-weight:600}
+.pick .who small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.seg{display:flex;gap:6px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);font-weight:800;cursor:pointer;background:var(--bg)}
+.seg input:checked+label{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+.seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.seg input:disabled+label{opacity:.5;cursor:not-allowed}
+.plrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.plrow b{margin-right:6px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.lock{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;color:var(--mute)}
+@media(max-width:520px){.pick{grid-template-columns:minmax(0,1fr) auto}.pick .n{display:none}}
+</style>
+<div class="wrap">
+  <h2>Columna de Robledo</h2>
+  <p class="sub">Robledo elige 1, X o 2 en cada partido y el resultado del Pleno al 15. Puede cambiarla hasta el cierre.</p>
+  <div id="rBox"></div>
+</div>
+</section>
+
+<section class="band" id="pacheco">
+<div class="wrap">
+  <h2>Columna de Pacheco</h2>
+  <p class="sub" id="pSub">Pacheco pone su recomendación en los partidos dudosos. Su signo entra en K1, y K2 y K3 cubren los otros dos.</p>
+  <div id="pBox"></div>
+</div>
+</section>
+
+<section class="band" id="historial" style="background:var(--card)">
+<style>
+.hist td,.hist th{text-align:center}
+.hist td:first-child,.hist th:first-child{text-align:left}
+.mini{display:grid;gap:3px;min-width:110px}
+.mini div{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.mini i{display:block;height:8px;border-radius:4px}
+.mini .m i{background:var(--pitch)}.mini .r i{background:var(--acc)}
+</style>
+<div class="wrap">
+  <h2>Historial</h2>
+  <p class="sub">Aciertos de cada columna sobre 14 partidos, jornada a jornada.</p>
+  <div id="hBox" class="scroll"></div>
+</div>
+</section>
+
+<section class="band" id="caja">
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:26px}
+.cfig{border-top:3px solid var(--ink);padding-top:10px}
+.cfig b{display:block;font-size:clamp(26px,3.6vw,40px);font-stretch:112%;font-weight:800;line-height:1.05}
+.cfig span{font-size:14px;color:var(--mute)}
+.cfig.big{border-color:var(--acc)}
+.cfig.big b{background:var(--acc);color:#111;display:inline-block;padding:2px 8px;border-radius:6px}
+.socios{display:grid;gap:12px;margin-bottom:24px}
+.soc{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center}
+.soc .tr{height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.soc .tr i{display:block;height:100%;background:var(--pitch)}
+.soc .v{font-weight:700;white-space:nowrap;text-align:right}
+.soc .v small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.addmov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-top:14px}
+.addmov label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.addmov{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.soc{grid-template-columns:80px minmax(0,1fr) auto}}
+</style>
+<div class="wrap">
+  <h2>Caja</h2>
+  <p class="sub">Lo que ha puesto cada socio, lo gastado en apuestas y los premios cobrados.</p>
+  <div class="cgrid">
+    <div class="cfig"><b id="cIng">–</b><span>aportado por los socios</span></div>
+    <div class="cfig"><b id="cGas">–</b><span id="cGasN">gastado en apuestas</span></div>
+    <div class="cfig"><b id="cPre">–</b><span>premios cobrados</span></div>
+    <div class="cfig big"><b id="cSal">–</b><span>saldo en caja</span></div>
+  </div>
+  <h3>Aportaciones por socio</h3>
+  <div class="socios" id="socios"></div>
+  <h3>Movimientos</h3>
+  <div id="movBox" class="scroll"></div>
+  <form id="movForm" class="addmov" hidden>
+    <label>Socio<select id="mSoc"><option>Enrique</option><option>Pacheco</option><option>Robledo</option></select></label>
+    <label>Importe (€)<input id="mImp" type="number" step="0.01" inputmode="decimal" placeholder="10,00"></label>
+    <label>Fecha<input id="mFec" type="date"></label>
+    <label>Concepto<input id="mCon" type="text" placeholder="Aportación"></label>
+    <button type="submit">Añadir</button>
+  </form>
+  <span class="msg" id="mMsg"></span>
+</div>
+</section>
+
+<section class="band" id="admin" hidden style="background:var(--card)">
+<style>
+.cfg{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.cfg label,.jhead label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.cfg input{width:130px}
+.jhead{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:10px 0 14px}
+.ed td{padding:4px 3px}
+.ed input{width:100%;min-width:64px}
+.ed input.p{width:68px;min-width:60px;text-align:right}
+.ed select{min-width:62px;padding:0 4px}
+.ed th{font-size:12px}
+.confirm{display:inline-flex;gap:8px;align-items:center}
+@media(max-width:760px){.jhead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <h2>Administración</h2>
+  <p class="sub">Solo aparece cuando entras como Enrique. Aquí se cargan los partidos y probabilidades de KNIME, los resultados del lunes, los premios y la configuración.</p>
+  <h3>Configuración</h3>
+  <div class="cfg">
+    <label>Precio por apuesta (€)<input id="cfPrecio" type="number" step="0.05" min="0"></label>
+    <label>Apuestas por jornada<input id="cfApu" type="number" step="1" min="1"></label>
+    <label>Umbral para consultar a Pacheco (%)<input id="cfUmb" type="number" step="1" min="0" max="100"></label>
+    <button id="cfSave" type="button">Guardar configuración</button><span class="msg" id="cfMsg"></span>
+  </div>
+  <h3 id="edTitle">Jornada</h3>
+  <div class="act" style="margin-top:0"><button id="edNew" type="button" class="ghost">Nueva jornada</button></div>
+  <div id="edBox"></div>
+</div>
+</section>
+
+<footer class="band note" style="padding-block:24px">Las apuestas de cada jornada son K1, K2, K3 y la columna de Robledo. El % del modelo cuenta su signo más probable en cada partido; el de Pacheco, solo los dudosos en los que opinó. El gasto de cada jornada es apuestas × precio.</footer>
+
+<script src="config.js"></script>
+<script>
+{
+const API=String(window.QUINIELA_API||'').trim();
+const S=['1','X','2'], GOL=['0','1','2','M'], SOC=['Enrique','Pacheco','Robledo'];
+const st={cfg:{precio:0.75,apuestas:4,umbral:40},J:{},R:{},P:{},caja:{},sel:null,who:null,pin:null,dr:null,dp:null,ed:null,edDirty:false,cfgDirty:false,loaded:false};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(+n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const pc=(a,b)=>b?Math.round(100*a/b)+' %':'–';
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0};
+const jlist=()=>Object.values(st.J).sort((a,b)=>(b.num||0)-(a.num||0));
+const cur=()=>st.J[st.sel]||null;
+const coste=j=>j.coste!=null&&j.coste!==''?num(j.coste):num(st.cfg.apuestas)*num(st.cfg.precio);
+const fdate=s=>{if(!s)return '';s=String(s);const d=new Date(s.length<=10?s+'T12:00':s);return isNaN(d)?esc(s):d.toLocaleString('es-ES',s.length<=10?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const closed=j=>!!(j&&((j.res||[]).some(Boolean)||(j.cierre&&new Date(j.cierre)<new Date())));
+const isAdmin=()=>st.who==='Enrique', canR=()=>st.who==='Robledo'||isAdmin(), canP=()=>st.who==='Pacheco'||isAdmin();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function order(m){const p={'1':num(m.p1),'X':num(m.px),'2':num(m.p2)};return S.slice().sort((a,b)=>p[b]-p[a]).map(s=>({s,p:p[s]}))}
+function cols(j,i){
+  const m=(j.partidos||[])[i]||{}, o=order(m), max=o[0].p, top=max?o[0].s:'';
+  const dud=max>0&&max<num(st.cfg.umbral);
+  const pa=dud?(((st.P[j.id]||{}).s||{})[i]||''):'';
+  let k=['','',''];
+  if(max){ if(dud){ if(pa){const r=o.map(x=>x.s).filter(s=>s!==pa);k=[pa,r[0],r[1]]} else k=o.map(x=>x.s) } else k=[top,top,top] }
+  ['o1','o2','o3'].forEach((f,c)=>{if(m[f])k[c]=m[f]});
+  return {k,top,dud,pa,o};
+}
+function stats(j){
+  const res=j.res||[], r=st.R[j.id]||{}, out={n:0,col:[0,0,0,0],m:0,mN:0,r:0,rN:0,p:0,pN:0,dN:0,pl:[null,null,null,null]};
+  for(let i=0;i<14;i++){const c=cols(j,i);if(c.dud)out.dN++;const x=res[i];if(!x)continue;out.n++;
+    c.k.forEach((s,ci)=>{if(s&&s===x)out.col[ci]++});
+    if(c.top){out.mN++;if(c.top===x)out.m++}
+    const rs=(r.s||[])[i];if(rs){out.rN++;if(rs===x){out.r++;out.col[3]++}}
+    if(c.pa){out.pN++;if(c.pa===x)out.p++}}
+  if(j.resPleno){const k=j.plenoK||'';out.pl=[k,k,k,r.pleno||''].map(v=>v?v===j.resPleno:null)}
+  return out;
+}
+const cat=(h,pl,n)=>n<14?'':h===14&&pl?'Pleno al 15':h>=10?h+' aciertos':'';
+
+function totals(){
+  const t={m:0,mN:0,r:0,rN:0,p:0,pN:0,gas:0,pre:0,ing:0,soc:{}};
+  SOC.forEach(s=>t.soc[s]=0);
+  jlist().forEach(j=>{const s=stats(j);t.m+=s.m;t.mN+=s.mN;t.r+=s.r;t.rN+=s.rN;t.p+=s.p;t.pN+=s.pN;t.gas+=coste(j);t.pre+=num(j.premio)});
+  Object.values(st.caja).forEach(m=>{const v=num(m.importe);t.ing+=v;t.soc[m.socio]=(t.soc[m.socio]||0)+v});
+  return t;
+}
+
+function renderTop(){
+  const t=totals();
+  $('kModelo').textContent=pc(t.m,t.mN);$('kModeloN').textContent=t.mN?t.m+' de '+t.mN+' partidos':'sin resultados aún';
+  $('kRobledo').textContent=pc(t.r,t.rN);$('kRobledoN').textContent=t.rN?t.r+' de '+t.rN+' partidos':'sin resultados aún';
+  $('kPacheco').textContent=pc(t.p,t.pN);$('kPachecoN').textContent=t.pN?t.p+' de '+t.pN+' dudosos':'sin dudosos con resultado';
+  const g=t.pre-t.gas;$('kGan').textContent=eur(g);$('kGanN').textContent=eur(t.pre)+' en premios − '+eur(t.gas)+' en apuestas';
+  const sel=$('jsel'),js=jlist(),key=js.map(j=>j.id+(j.fecha||'')).join('|');
+  if(sel.dataset.k!==key){sel.dataset.k=key;sel.innerHTML=js.length?js.map(j=>'<option value="'+esc(j.id)+'">Jornada '+esc(j.num)+(j.fecha?' · '+fdate(j.fecha):'')+'</option>').join(''):'<option>Sin jornadas</option>'}
+  if(st.sel&&sel.value!==st.sel)sel.value=st.sel;
+  $('cIng').textContent=eur(t.ing);$('cGas').textContent=eur(t.gas);$('cGasN').textContent='gastado en apuestas ('+js.length+' jornadas)';
+  $('cPre').textContent=eur(t.pre);$('cSal').textContent=eur(t.ing-t.gas+t.pre);
+  const mx=Math.max(1,...SOC.map(s=>t.soc[s]||0)),share=(t.pre-t.gas)/3;
+  $('socios').innerHTML=SOC.map(s=>'<div class="soc"><b>'+s+'</b><div class="tr"><i style="width:'+Math.max(0,(t.soc[s]||0)/mx*100)+'%"></i></div><div class="v">'+eur(t.soc[s]||0)+'<small>su parte de ganancias: '+eur(share)+'</small></div></div>').join('');
+  const mv=Object.entries(st.caja).sort((a,b)=>String(b[1].fecha).localeCompare(String(a[1].fecha)));
+  $('movBox').innerHTML=mv.length?'<table><thead><tr><th>Fecha</th><th>Socio</th><th>Concepto</th><th style="text-align:right">Importe</th>'+(isAdmin()?'<th></th>':'')+'</tr></thead><tbody>'+mv.map(([id,m])=>'<tr><td>'+fdate(m.fecha)+'</td><td>'+esc(m.socio)+'</td><td>'+esc(m.concepto||'')+'</td><td style="text-align:right;font-weight:700">'+eur(m.importe)+'</td>'+(isAdmin()?'<td><button type="button" class="ghost" data-delmov="'+esc(id)+'">Borrar</button></td>':'')+'</tr>').join('')+'</tbody></table>':'<div class="empty">Todavía no hay movimientos. Cuando alguien ponga dinero, Enrique lo apunta aquí.</div>';
+  $('movForm').hidden=!isAdmin();$('navAdmin').hidden=!isAdmin();$('admin').hidden=!isAdmin();
+  $('loginOut').hidden=!!st.who;$('loginIn').hidden=!st.who;$('lName').textContent=st.who?'Has entrado como '+st.who:'';
+}
+
+function sign(v,cls){return v?'<span class="s '+(cls||'')+'">'+esc(v)+'</span>':'<span class="s none">–</span>'}
+function mark(v,x,extra){return sign(v,(x&&v?(v===x?'ok':'ko'):'')+(extra?' '+extra:''))}
+
+function renderBoleto(){
+  const j=cur(),box=$('bolBox');
+  if(!j){$('bTitle').textContent='Boleto de la jornada';$('bSub').textContent='';box.innerHTML='<div class="empty">Todavía no hay ninguna jornada cargada. Enrique la crea desde Administración con los partidos y las probabilidades de KNIME.</div>';$('regla').textContent='';return}
+  const s=stats(j),r=st.R[j.id]||{},res=j.res||[],P=j.partidos||[];
+  $('bTitle').textContent='Jornada '+j.num;
+  $('bSub').textContent=[j.fecha?'Partidos: '+fdate(j.fecha):'',j.cierre?'Cierre: '+fdate(j.cierre):'',s.n?'Resultados: '+s.n+' de 14':'Sin resultados todavía','Coste: '+eur(coste(j))].filter(Boolean).join(' · ');
+  let h='<table class="bol"><thead><tr><th>#</th><th>Partido</th><th>Modelo 1 · X · 2</th><th>Pacheco</th><th class="sep">K1</th><th>K2</th><th>K3</th><th>Robledo</th><th class="sep">Real</th></tr></thead><tbody>';
+  for(let i=0;i<14;i++){const m=P[i]||{},c=cols(j,i),x=res[i]||'';
+    const p=[num(m.p1),num(m.px),num(m.p2)],tot=p[0]+p[1]+p[2]||1,mxi=p.indexOf(Math.max(...p));
+    h+='<tr><td class="n">'+(i+1)+'</td><td class="name">'+esc(m.l||'—')+' – '+esc(m.v||'—')+(c.dud?'<span class="dud">dudoso</span>':'')+(m.c?'<span class="comp">'+esc(m.c)+'</span>':'')+'</td>'
+     +'<td class="prob">'+(p[0]+p[1]+p[2]?'<div class="t">'+p.map((v,k)=>k===mxi?'<b>'+Math.round(v)+'</b>':Math.round(v)).join(' · ')+'</div><div class="stk">'+p.map(v=>'<i style="width:'+(v/tot*100)+'%"></i>').join('')+'</div>':'<span class="note">sin datos</span>')+'</td>'
+     +'<td>'+(c.dud?(c.pa?mark(c.pa,x):'<span class="s ask">falta</span>'):'<span class="s none">·</span>')+'</td>'
+     +c.k.map((v,ci)=>'<td'+(ci===0?' class="sep"':'')+'>'+mark(v,x,(ci===0&&c.pa&&v===c.pa)?'pa':'')+'</td>').join('')
+     +'<td>'+mark((r.s||[])[i]||'',x)+'</td><td class="sep">'+(x?sign(x,'real'):'<span class="s none">·</span>')+'</td></tr>'}
+  const m15=P[14]||{},rp=r.pleno||'';
+  const pm=(v,ok)=>v?'<span class="s '+(ok===true?'ok':ok===false?'ko':'')+'">'+esc(v)+'</span>':'<span class="s none">–</span>';
+  h+='<tr class="pleno"><td class="n">15</td><td class="name">'+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'<span class="comp">Pleno al 15 (goles: 0, 1, 2 o M)</span></td><td class="prob"><span class="note">goles KNIME</span></td><td><span class="s none">·</span></td>'
+    +[0,1,2].map(ci=>'<td'+(ci===0?' class="sep"':'')+'>'+pm(j.plenoK,s.pl[ci])+'</td>').join('')+'<td>'+pm(rp,s.pl[3])+'</td><td class="sep">'+(j.resPleno?sign(j.resPleno,'real'):'<span class="s none">·</span>')+'</td></tr>';
+  h+='</tbody><tfoot><tr><td></td><td>Aciertos</td><td></td><td>'+(s.pN?s.p+'/'+s.pN:s.dN?'0/'+s.dN+' sin opinar':'–')+'</td>'+s.col.map((v,ci)=>'<td'+(ci===0?' class="sep"':'')+'>'+(s.n?v+'/'+s.n:'–')+'<span class="cat">'+cat(v,s.pl[ci],s.n)+'</span></td>').join('')+'<td class="sep">'+(num(j.premio)?'<span class="cat">'+eur(j.premio)+'</span>':'')+'</td></tr></tfoot></table>';
+  box.innerHTML=h;
+  $('regla').textContent='Regla de las columnas KNIME: llevan el signo más probable del modelo. Si ese signo no llega al '+num(st.cfg.umbral)+' %, el partido es dudoso: la recomendación de Pacheco va a K1, y K2 y K3 cubren los otros dos signos.';
+}
+
+function segHtml(name,val,dis){return '<div class="seg">'+S.map(s=>{const id=name+'_'+(s==='X'?'x':s);return '<input type="radio" name="'+name+'" id="'+id+'" value="'+s+'"'+(val===s?' checked':'')+(dis?' disabled':'')+'><label for="'+id+'">'+s+'</label>'}).join('')+'</div>'}
+function golSel(id,val,dis){return '<select id="'+id+'"'+(dis?' disabled':'')+'><option value="">–</option>'+GOL.map(g=>'<option'+(val===g?' selected':'')+'>'+g+'</option>').join('')+'</select>'}
+function lockNote(j,can,who){
+  if(!can)return '<div class="lock">Solo '+who+' puede rellenar esta columna. Entra arriba con tu nombre y tu PIN.</div>';
+  if(closed(j)&&!isAdmin())return '<div class="lock">La jornada está cerrada: ya no se puede cambiar.</div>';
+  return '';
+}
+
+function renderRobledo(force){
+  const box=$('rBox'),j=cur();
+  if(!j){box.innerHTML='<div class="empty">Cuando haya una jornada cargada, aquí aparecerán sus partidos.</div>';return}
+  if(!force&&st.dr&&st.dr.jid===j.id&&st.dr.dirty)return;
+  const saved=st.R[j.id]||{};
+  const [a,b]=String(saved.pleno||'-').split('-');st.dr={jid:j.id,s:(saved.s||[]).slice(0,14),pl:a||'',pv:b||'',dirty:false};
+  const dis=!canR()||(closed(j)&&!isAdmin()),P=j.partidos||[],d=st.dr;
+  let h=lockNote(j,canR(),'Robledo')+'<div class="picks">';
+  for(let i=0;i<14;i++){const m=P[i]||{};h+='<div class="pick"><span class="n">'+(i+1)+'</span><span class="who">'+esc(m.l||'—')+' – '+esc(m.v||'—')+(m.c?'<small>'+esc(m.c)+'</small>':'')+'</span>'+segHtml('r'+i,d.s[i]||'',dis)+'</div>'}
+  const m15=P[14]||{};
+  h+='</div><div class="plrow"><b>Pleno al 15 · '+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'</b>'+golSel('rPL',d.pl,dis)+'<span>–</span>'+golSel('rPV',d.pv,dis)+'</div>';
+  h+='<div class="act"><button type="button" id="rSave"'+(dis?' disabled':'')+'>Guardar la columna de Robledo</button><span class="msg" id="rMsg">'+(saved.at?'Guardada el '+fdate(saved.at)+' · ':'')+d.s.filter(Boolean).length+' de 14 partidos marcados</span></div>';
+  box.innerHTML=h;
+}
+
+function renderPacheco(force){
+  const box=$('pBox'),j=cur();
+  if(!j){box.innerHTML='<div class="empty">Sin jornada cargada.</div>';return}
+  if(!force&&st.dp&&st.dp.jid===j.id&&st.dp.dirty)return;
+  const saved=st.P[j.id]||{},P=j.partidos||[];
+  st.dp={jid:j.id,s:Object.assign({},saved.s||{}),nota:saved.nota||'',dirty:false};
+  const idx=[];for(let i=0;i<14;i++)if(cols(j,i).dud)idx.push(i);
+  if(!idx.length){box.innerHTML='<div class="empty">Esta jornada no tiene partidos dudosos: el modelo supera el '+num(st.cfg.umbral)+' % en todos.</div>';return}
+  const dis=!canP()||(closed(j)&&!isAdmin()),d=st.dp;
+  let h=lockNote(j,canP(),'Pacheco')+'<div class="picks">';
+  idx.forEach(i=>{const m=P[i]||{},o=cols(j,i).o;h+='<div class="pick"><span class="n">'+(i+1)+'</span><span class="who">'+esc(m.l)+' – '+esc(m.v)+'<small>Modelo: '+o.map(x=>x.s+' '+Math.round(x.p)+' %').join(' · ')+'</small></span>'+segHtml('p'+i,d.s[i]||'',dis)+'</div>'});
+  h+='</div><label class="note" for="pNota" style="display:block;margin-top:14px">Comentario de Pacheco (opcional)</label><textarea id="pNota"'+(dis?' disabled':'')+' placeholder="Por qué lo ves así">'+esc(d.nota)+'</textarea>';
+  h+='<div class="act"><button type="button" id="pSave"'+(dis?' disabled':'')+'>Guardar la columna de Pacheco</button><span class="msg" id="pMsg">'+(saved.at?'Guardada el '+fdate(saved.at)+' · ':'')+Object.values(d.s).filter(Boolean).length+' de '+idx.length+' dudosos decididos</span></div>';
+  box.innerHTML=h;
+}
+
+function renderHist(){
+  const js=jlist();
+  if(!js.length){$('hBox').innerHTML='<div class="empty">El historial empieza con la primera jornada.</div>';return}
+  $('hBox').innerHTML='<table class="hist"><thead><tr><th>Jornada</th><th>Pacheco</th><th>K1</th><th>K2</th><th>K3</th><th>Robledo</th><th>Modelo vs Robledo</th><th>Premio</th></tr></thead><tbody>'+js.map(j=>{const s=stats(j);
+    const c=v=>s.n?v+'/'+s.n:'–',mp=s.mN?s.m/s.mN*100:0,rp=s.rN?s.r/s.rN*100:0;
+    return '<tr><td><b>J'+esc(j.num)+'</b><br><span class="note">'+fdate(j.fecha)+'</span></td><td>'+(s.pN?s.p+'/'+s.pN:'–')+'</td>'+s.col.map((v,ci)=>'<td>'+c(v)+'<span class="cat">'+cat(v,s.pl[ci],s.n)+'</span></td>').join('')
+     +'<td>'+(s.n?'<div class="mini"><div class="m"><i style="width:'+mp*.8+'px"></i>'+pc(s.m,s.mN)+'</div><div class="r"><i style="width:'+rp*.8+'px"></i>'+pc(s.r,s.rN)+'</div></div>':'<span class="note">pendiente</span>')+'</td><td>'+(num(j.premio)?eur(j.premio):'–')+'</td></tr>'}).join('')+'</tbody></table>';
+}
+
+function blankJ(n){return {id:'J'+n,num:n,fecha:'',cierre:'',coste:'',premio:0,plenoK:'',resPleno:'',res:Array(14).fill(''),partidos:Array.from({length:15},()=>({l:'',v:'',c:'',p1:'',px:'',p2:'',o1:'',o2:'',o3:''}))}}
+function renderAdmin(force){
+  if(!isAdmin())return;
+  if(!st.cfgDirty){$('cfPrecio').value=st.cfg.precio;$('cfApu').value=st.cfg.apuestas;$('cfUmb').value=st.cfg.umbral}
+  if(st.edDirty&&!force)return;
+  const j=cur();
+  if(!st.ed||!st.edDirty)st.ed=j?JSON.parse(JSON.stringify(j)):null;
+  const e=st.ed,box=$('edBox');
+  if(!e){$('edTitle').textContent='Jornada';box.innerHTML='<p class="note">No hay jornadas. Pulsa «Nueva jornada».</p>';return}
+  e.partidos=e.partidos||[];while(e.partidos.length<15)e.partidos.push({});
+  e.res=(e.res||[]).concat(Array(14).fill('')).slice(0,14);
+  $('edTitle').textContent=st.J[e.id]?'Editar jornada '+e.num:'Nueva jornada '+e.num;
+  const [kl,kv]=String(e.plenoK||'-').split('-'),[rl,rv]=String(e.resPleno||'-').split('-');
+  const o=(v,opts)=>opts.map(x=>'<option value="'+x.v+'"'+(String(v||'')===x.v?' selected':'')+'>'+x.t+'</option>').join('');
+  const ov=[{v:'',t:'auto'},{v:'1',t:'1'},{v:'X',t:'X'},{v:'2',t:'2'}],rs=[{v:'',t:'–'},{v:'1',t:'1'},{v:'X',t:'X'},{v:'2',t:'2'}],gs=[{v:'',t:'–'}].concat(GOL.map(g=>({v:g,t:g})));
+  let h='<div class="jhead"><label>Número<input type="number" data-f="num" id="eNum" value="'+esc(e.num)+'"></label><label>Día de los partidos<input type="date" data-f="fecha" id="eFecha" value="'+esc(e.fecha||'')+'"></label><label>Cierre de apuestas<input type="datetime-local" data-f="cierre" id="eCierre" value="'+esc(e.cierre||'')+'"></label><label>Coste (€)<input type="number" step="0.01" data-f="coste" id="eCoste" placeholder="'+(num(st.cfg.apuestas)*num(st.cfg.precio)).toFixed(2)+'" value="'+esc(e.coste??'')+'"></label><label>Premio cobrado (€)<input type="number" step="0.01" data-f="premio" id="ePremio" value="'+esc(e.premio||'')+'"></label></div>';
+  h+='<label class="note" for="ePaste">Pegar partidos desde KNIME o Excel: una línea por partido con Local; Visitante; P1; PX; P2 (también vale con tabuladores). La línea 15 es el Pleno.</label><textarea id="ePaste" placeholder="Rayo Vallecano;Atlético de Madrid;22;24;54"></textarea><div class="act" style="margin-top:8px"><button type="button" class="ghost" id="ePasteBtn">Rellenar desde el texto</button><span class="msg" id="ePasteMsg"></span></div>';
+  h+='<div class="scroll" style="margin-top:14px"><table class="ed"><thead><tr><th>#</th><th>Local</th><th>Visitante</th><th>P1 %</th><th>PX %</th><th>P2 %</th><th>K1</th><th>K2</th><th>K3</th><th>Real</th></tr></thead><tbody>';
+  for(let i=0;i<15;i++){const m=e.partidos[i];
+    h+='<tr><td>'+(i+1)+'</td><td><input data-r="'+i+'" data-k="l" id="e'+i+'l" value="'+esc(m.l||'')+'"></td><td><input data-r="'+i+'" data-k="v" id="e'+i+'v" value="'+esc(m.v||'')+'"></td>'
+     +['p1','px','p2'].map(k=>'<td><input class="p" inputmode="decimal" data-r="'+i+'" data-k="'+k+'" id="e'+i+k+'" value="'+esc(m[k]??'')+'"></td>').join('');
+    if(i<14)h+=['o1','o2','o3'].map(k=>'<td><select data-r="'+i+'" data-k="'+k+'" id="e'+i+k+'">'+o(m[k],ov)+'</select></td>').join('')+'<td><select data-res="'+i+'" id="eres'+i+'">'+o(e.res[i],rs)+'</select></td></tr>';
+    else h+='<td colspan="3">Pleno KNIME <select data-pk="l" id="ePkL">'+o(kl,gs)+'</select> – <select data-pk="v" id="ePkV">'+o(kv,gs)+'</select></td><td>Real <select data-rp="l" id="eRpL">'+o(rl,gs)+'</select> – <select data-rp="v" id="eRpV">'+o(rv,gs)+'</select></td></tr>'}
+  h+='</tbody></table></div><p class="note">K1, K2 y K3 en «auto» siguen la regla del modelo y la recomendación de Pacheco; elige un signo solo para forzar una casilla.</p>';
+  h+='<div class="act"><button type="button" id="edSave">Guardar jornada</button><button type="button" class="ghost" id="edCancel">Descartar cambios</button><span id="edDelBox"><button type="button" class="ghost" id="edDel"'+(st.J[e.id]?'':' hidden')+'>Borrar jornada</button></span><span class="msg" id="edMsg"></span></div>';
+  box.innerHTML=h;
+}
+
+function render(){renderTop();renderBoleto();renderRobledo();renderPacheco();renderHist();renderAdmin()}
+
+function ingest(d){
+  if(!d)return;
+  st.J={};Object.entries(d.jornadas||{}).forEach(([id,v])=>{st.J[id]=Object.assign({},v,{id})});
+  st.R=d.robledo||{};st.P=d.pacheco||{};st.caja=d.caja||{};
+  if(d.config&&d.config.general)st.cfg=Object.assign({},st.cfg,d.config.general);
+  if(!st.sel||!st.J[st.sel])st.sel=(jlist()[0]||{}).id||null;
+  st.loaded=true;
+}
+const stamp=()=>{const d=new Date();return 'Actualizado a las '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
+async function load(){
+  if(!API){$('estado').textContent='Falta conectar la hoja de Google: pon su dirección en config.js.';render();return}
+  try{const r=await fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'');ingest(j.datos);$('estado').textContent=stamp()}
+  catch(e){$('estado').textContent='No se pueden leer los datos ahora mismo. Prueba con «Actualizar».'}
+  render();
+}
+async function call(accion,data,msgId,okMsg){
+  const el=$(msgId),say=t=>{if(el)el.textContent=t};
+  if(!API){say('Falta conectar la hoja de Google.');return false}
+  if(!st.who){say('Entra arriba con tu nombre y tu PIN.');return false}
+  say('Guardando…');
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({accion,persona:st.who,pin:st.pin},data))});const j=await r.json();
+    if(!j.ok){say(j.error||'No se pudo guardar.');return false}
+    ingest(j.datos);$('estado').textContent=stamp();return true}
+  catch(e){say('No se pudo guardar. Revisa la conexión y prueba otra vez.');return false}
+}
+
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.id==='jsel'){st.sel=t.value;st.dr=null;st.dp=null;st.edDirty=false;st.ed=null;render();return}
+  if(t.name&&/^r\d+$/.test(t.name)&&st.dr){st.dr.s[+t.name.slice(1)]=t.value;st.dr.dirty=true;const m=$('rMsg');if(m)m.textContent=st.dr.s.filter(Boolean).length+' de 14 partidos marcados · sin guardar';return}
+  if((t.id==='rPL'||t.id==='rPV')&&st.dr){st.dr[t.id==='rPL'?'pl':'pv']=t.value;st.dr.dirty=true;return}
+  if(t.name&&/^p\d+$/.test(t.name)&&st.dp){st.dp.s[t.name.slice(1)]=t.value;st.dp.dirty=true;const m=$('pMsg');if(m)m.textContent='Sin guardar';return}
+  if(t.id&&t.id.startsWith('cf')){st.cfgDirty=true;return}
+  if(st.ed&&t.closest&&t.closest('#edBox'))edField(t);
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.id==='pNota'&&st.dp){st.dp.nota=t.value;st.dp.dirty=true;return}
+  if(t.id&&t.id.startsWith('cf')){st.cfgDirty=true;return}
+  if(st.ed&&t.closest&&t.closest('#edBox')&&t.tagName==='INPUT')edField(t);
+});
+function edField(t){
+  const e=st.ed;st.edDirty=true;
+  if(t.dataset.f){e[t.dataset.f]=t.dataset.f==='num'?parseInt(t.value,10)||'':t.value}
+  else if(t.dataset.r!=null){e.partidos[+t.dataset.r][t.dataset.k]=t.value}
+  else if(t.dataset.res!=null){e.res[+t.dataset.res]=t.value}
+  else if(t.dataset.pk){const a=$('ePkL').value,b=$('ePkV').value;e.plenoK=a&&b?a+'-'+b:''}
+  else if(t.dataset.rp){const a=$('eRpL').value,b=$('eRpV').value;e.resPleno=a&&b?a+'-'+b:''}
+}
+
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.id==='reload'){load();return}
+  if(t.id==='lOut'){st.who=null;st.pin=null;store.set('quiniela-login',null);st.edDirty=false;st.ed=null;$('lMsg').textContent='Has salido.';render();return}
+  if(t.id==='rSave'){const j=cur(),d=st.dr;if(!j||!d)return;t.disabled=true;
+    const ok=await call('robledo',{id:j.id,columna:{s:d.s.slice(0,14).map(v=>v||''),pleno:d.pl&&d.pv?d.pl+'-'+d.pv:''}},'rMsg');
+    t.disabled=false;if(ok){st.dr.dirty=false;render();$('rMsg').textContent='Columna guardada'}return}
+  if(t.id==='pSave'){const j=cur(),d=st.dp;if(!j||!d)return;t.disabled=true;
+    const ok=await call('pacheco',{id:j.id,columna:{s:d.s,nota:d.nota||''}},'pMsg');
+    t.disabled=false;if(ok){st.dp.dirty=false;render();$('pMsg').textContent='Columna guardada'}return}
+  if(t.id==='cfSave'){const c={precio:num($('cfPrecio').value),apuestas:Math.max(1,parseInt($('cfApu').value,10)||4),umbral:num($('cfUmb').value)};
+    if(await call('config',{config:c},'cfMsg')){st.cfgDirty=false;render();$('cfMsg').textContent='Configuración guardada'}return}
+  if(t.id==='edNew'){const n=Math.max(0,...jlist().map(j=>j.num||0))+1;st.ed=blankJ(n);st.edDirty=true;renderAdmin(true);$('admin').scrollIntoView();return}
+  if(t.id==='edCancel'){st.edDirty=false;st.ed=null;renderAdmin(true);return}
+  if(t.id==='edSave'){const e=st.ed;if(!e)return;
+    if(!e.num){$('edMsg').textContent='Falta el número de jornada.';return}
+    const id='J'+e.num;
+    const data={num:+e.num,fecha:e.fecha||'',cierre:e.cierre||'',coste:e.coste===''||e.coste==null?'':num(e.coste),premio:num(e.premio),plenoK:e.plenoK||'',resPleno:e.resPleno||'',res:e.res.map(v=>v||''),
+      partidos:e.partidos.slice(0,15).map(m=>({l:String(m.l||'').trim(),v:String(m.v||'').trim(),c:m.c||'',p1:m.p1===''||m.p1==null?'':num(m.p1),px:m.px===''||m.px==null?'':num(m.px),p2:m.p2===''||m.p2==null?'':num(m.p2),o1:m.o1||'',o2:m.o2||'',o3:m.o3||''}))};
+    t.disabled=true;
+    if(await call('guardarJornada',{id,jornada:data},'edMsg')){st.edDirty=false;st.sel=id;render();$('edMsg').textContent='Jornada guardada'}
+    t.disabled=false;return}
+  if(t.id==='edDel'){$('edDelBox').innerHTML='<span class="confirm">¿Borrar la jornada '+esc(st.ed.num)+'? <button type="button" id="edDelYes">Sí, borrar</button><button type="button" class="ghost" id="edDelNo">No</button></span>';return}
+  if(t.id==='edDelNo'){renderAdmin(true);return}
+  if(t.id==='edDelYes'){if(await call('borrarJornada',{id:st.ed.id},'edMsg')){st.edDirty=false;st.ed=null;st.sel=null;ingest({jornadas:Object.fromEntries(Object.entries(st.J)),robledo:st.R,pacheco:st.P,caja:st.caja});render()}return}
+  if(t.id==='ePasteBtn'){const lines=$('ePaste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let n=0;
+    lines.slice(0,15).forEach((l,i)=>{const p=l.split(/\t|;/).map(x=>x.trim());const m=st.ed.partidos[i];m.l=p[0]||m.l;m.v=p[1]||m.v;
+      ['p1','px','p2'].forEach((k,q)=>{if(p[2+q]!=null&&p[2+q]!==''){let v=num(p[2+q]);if(v>0&&v<=1)v=Math.round(v*1000)/10;m[k]=v}});n++});
+    st.edDirty=true;renderAdmin(true);$('ePasteMsg').textContent=n+' partidos rellenados. Revisa y guarda.';return}
+  if(t.dataset.delmov){if(await call('borrarMovimiento',{id:t.dataset.delmov},'mMsg'))render();return}
+});
+
+$('loginForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const who=$('lWho').value,pin=$('lPin').value.trim();
+  if(!pin){$('lMsg').textContent='Escribe tu PIN.';return}
+  if(!API){$('lMsg').textContent='Falta conectar la hoja de Google.';return}
+  $('lMsg').textContent='Comprobando…';$('lBtn').disabled=true;
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({accion:'entrar',persona:who,pin})});const j=await r.json();
+    if(j.ok){st.who=who;st.pin=pin;store.set('quiniela-login',{who,pin});$('lPin').value='';$('lMsg').textContent='';if(j.datos)ingest(j.datos);render()}
+    else $('lMsg').textContent=j.error||'PIN incorrecto.'}
+  catch(e){$('lMsg').textContent='No se pudo comprobar el PIN. Revisa la conexión.'}
+  $('lBtn').disabled=false;
+});
+
+$('movForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();const imp=num($('mImp').value);if(!imp){$('mMsg').textContent='Pon un importe.';return}
+  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(await call('movimiento',{id,movimiento:{socio:$('mSoc').value,importe:imp,fecha:$('mFec').value||today(),concepto:$('mCon').value.trim()}},'mMsg')){$('mImp').value='';$('mCon').value='';render();$('mMsg').textContent='Movimiento añadido'}
+});
+$('mFec').value=today();
+
+const saved=store.get('quiniela-login');
+if(saved&&saved.who&&saved.pin){st.who=saved.who;st.pin=saved.pin}
+render();
+load();
+setInterval(()=>{if(document.visibilityState==='visible'&&!(st.dr&&st.dr.dirty)&&!(st.dp&&st.dp.dirty)&&!st.edDirty)load()},120000);
+}
+</script>
+</body>
+</html>
