@@ -1,4 +1,4 @@
-# La Quini-Three
+# La quiniela de la Three
 
 Panel de la quiniela de Enrique, Pacheco y Robledo. Cada jornada lleva cuatro apuestas: K1, K2 y K3 salen del modelo KNIME (con la recomendación de Pacheco en los partidos dudosos) y la cuarta es la columna de Robledo.
 
