@@ -33,3 +33,12 @@ Panel de la quiniela de Enrique, Pacheco y Robledo. Cada jornada lleva cuatro ap
 ## Privacidad
 
 La página y los datos de la hoja (jornadas, columnas y caja) los puede leer cualquiera que tenga el enlace. Los PIN nunca salen de la hoja. Para guardar hace falta el PIN.
+
+## Dirección para compartir
+
+La página se puede abrir de dos formas, con los mismos datos:
+
+- **Desde Google (funciona ya):** https://script.google.com/macros/s/AKfycbz3f4ujB8st5mlpq34Qvbl5CFNAQ1x1TACBBTkJbTP3P_PtOliqA9OO-9UP5OXDb3QnZw/exec — la sirve el script de la hoja con el archivo `apps-script/Pagina.html`. Google pone arriba una franja que dice que la aplicación la ha creado un usuario.
+- **Desde GitHub Pages:** https://enriquedoncel.github.io/quiniela-pena/ — cuando GitHub publique el repositorio.
+
+Si cambias `index.html`, hay que regenerar `apps-script/Pagina.html` (la misma página con la configuración y las imágenes dentro), pegarla en el archivo *Pagina* del script y publicar una versión nueva en *Implementar → Gestionar implementaciones → editar → Versión nueva*. La dirección no cambia.
