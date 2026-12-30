@@ -146,6 +146,9 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .bol tfoot td{border-bottom:0;font-weight:700;padding-top:12px}
 .cat{display:block;font-size:12px;font-weight:700;color:var(--ok)}
 .pleno td{background:var(--card)}
+.gk{display:inline-block;min-width:44px;font-weight:800;font-stretch:112%;white-space:nowrap}
+.pleno .gk{font-size:18px}
+.plk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 </style>
@@ -154,7 +157,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <p class="sub" id="bSub"></p>
   <div id="bolBox" class="scroll"></div>
   <div class="leg">
-    <span><i class="s ok">1</i> acierto</span><span><i class="s ko">X</i> fallo</span><span><i class="dud">dudoso</i> el modelo no llega al umbral</span><span><i class="s ask">falta</i> Pacheco aún no ha opinado</span><span><i class="s pa">2</i> signo que viene de Pacheco</span>
+    <span><i class="s ok">1</i> acierto</span><span><i class="s ko">X</i> fallo</span><span><i class="dud">dudoso</i> el modelo no llega al umbral</span><span><i class="s ask">falta</i> Pacheco aún no ha opinado</span><span><i class="s pa">2</i> signo que viene de Pacheco</span><span><b class="gk" style="min-width:0">1 – 2</b> goles que predice KNIME (M = 3 o más)</span>
   </div>
   <p class="note" id="regla"></p>
 </div>
@@ -189,7 +192,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 <section class="band" id="robledo">
 <div class="wrap">
   <h2>Columna de Robledo</h2>
-  <p class="sub">Robledo elige 1, X o 2 en cada partido y el resultado del Pleno al 15. Puede cambiarla hasta el cierre.</p>
+  <p class="sub">Robledo elige 1, X o 2 en cada uno de los 14 partidos. El Pleno al 15 lo pone KNIME. Puede cambiar su columna hasta el cierre.</p>
   <div id="rBox"></div>
 </div>
 </section>
@@ -263,6 +266,8 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .ed input.p{width:68px;min-width:60px;text-align:right}
 .ed select{min-width:62px;padding:0 4px}
 .ed th{font-size:12px}
+.ed td.gsel{white-space:nowrap}
+.ed td.gsel select{min-width:54px}
 .confirm{display:inline-flex;gap:8px;align-items:center}
 @media(max-width:760px){.jhead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
@@ -321,7 +326,7 @@ function stats(j){
     if(c.top){out.mN++;if(c.top===x)out.m++}
     const rs=(r.s||[])[i];if(rs){out.rN++;if(rs===x){out.r++;out.col[3]++}}
     if(c.pa){out.pN++;if(c.pa===x)out.p++}}
-  if(j.resPleno){const k=j.plenoK||'';out.pl=[k,k,k,r.pleno||''].map(v=>v?v===j.resPleno:null)}
+  if(j.resPleno){const k=j.plenoK||'';out.pl=[k,k,k,k].map(v=>v?v===j.resPleno:null)}
   return out;
 }
 const cat=(h,pl,n)=>n<14?'':h===14&&pl?'Pleno al 15':h>=10?h+' aciertos':'';
@@ -353,6 +358,8 @@ function renderTop(){
   $('loginOut').hidden=!!st.who;$('loginIn').hidden=!st.who;$('lName').textContent=st.who?'Has entrado como '+st.who:'';
 }
 
+function gtxt(g){const [a,b]=String(g||'').split('-');return a&&b?a+' – '+b:''}
+function gk(g){const t=gtxt(g);return t?'<span class="gk">'+esc(t)+'</span>':'<span class="s none">·</span>'}
 function sign(v,cls){return v?'<span class="s '+(cls||'')+'">'+esc(v)+'</span>':'<span class="s none">–</span>'}
 function mark(v,x,extra){return sign(v,(x&&v?(v===x?'ok':'ko'):'')+(extra?' '+extra:''))}
 
@@ -362,21 +369,22 @@ function renderBoleto(){
   const s=stats(j),r=st.R[j.id]||{},res=j.res||[],P=j.partidos||[];
   $('bTitle').textContent='Jornada '+j.num;
   $('bSub').textContent=[j.fecha?'Partidos: '+fdate(j.fecha):'',j.cierre?'Cierre: '+fdate(j.cierre):'',s.n?'Resultados: '+s.n+' de 14':'Sin resultados todavía','Coste: '+eur(coste(j))].filter(Boolean).join(' · ');
-  let h='<table class="bol"><thead><tr><th>#</th><th>Partido</th><th>Modelo 1 · X · 2</th><th>Pacheco</th><th class="sep">K1</th><th>K2</th><th>K3</th><th>Robledo</th><th class="sep">Real</th></tr></thead><tbody>';
+  let h='<table class="bol"><thead><tr><th>#</th><th>Partido</th><th>Modelo 1 · X · 2</th><th>Goles KNIME</th><th>Pacheco</th><th class="sep">K1</th><th>K2</th><th>K3</th><th>Robledo</th><th class="sep">Real</th></tr></thead><tbody>';
   for(let i=0;i<14;i++){const m=P[i]||{},c=cols(j,i),x=res[i]||'';
     const p=[num(m.p1),num(m.px),num(m.p2)],tot=p[0]+p[1]+p[2]||1,mxi=p.indexOf(Math.max(...p));
     h+='<tr><td class="n">'+(i+1)+'</td><td class="name">'+esc(m.l||'—')+' – '+esc(m.v||'—')+(c.dud?'<span class="dud">dudoso</span>':'')+(m.c?'<span class="comp">'+esc(m.c)+'</span>':'')+'</td>'
      +'<td class="prob">'+(p[0]+p[1]+p[2]?'<div class="t">'+p.map((v,k)=>k===mxi?'<b>'+Math.round(v)+'</b>':Math.round(v)).join(' · ')+'</div><div class="stk">'+p.map(v=>'<i style="width:'+(v/tot*100)+'%"></i>').join('')+'</div>':'<span class="note">sin datos</span>')+'</td>'
+     +'<td>'+gk(m.g)+'</td>'
      +'<td>'+(c.dud?(c.pa?mark(c.pa,x):'<span class="s ask">falta</span>'):'<span class="s none">·</span>')+'</td>'
      +c.k.map((v,ci)=>'<td'+(ci===0?' class="sep"':'')+'>'+mark(v,x,(ci===0&&c.pa&&v===c.pa)?'pa':'')+'</td>').join('')
      +'<td>'+mark((r.s||[])[i]||'',x)+'</td><td class="sep">'+(x?sign(x,'real'):'<span class="s none">·</span>')+'</td></tr>'}
-  const m15=P[14]||{},rp=r.pleno||'';
-  const pm=(v,ok)=>v?'<span class="s '+(ok===true?'ok':ok===false?'ko':'')+'">'+esc(v)+'</span>':'<span class="s none">–</span>';
-  h+='<tr class="pleno"><td class="n">15</td><td class="name">'+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'<span class="comp">Pleno al 15 (goles: 0, 1, 2 o M)</span></td><td class="prob"><span class="note">goles KNIME</span></td><td><span class="s none">·</span></td>'
-    +[0,1,2].map(ci=>'<td'+(ci===0?' class="sep"':'')+'>'+pm(j.plenoK,s.pl[ci])+'</td>').join('')+'<td>'+pm(rp,s.pl[3])+'</td><td class="sep">'+(j.resPleno?sign(j.resPleno,'real'):'<span class="s none">·</span>')+'</td></tr>';
-  h+='</tbody><tfoot><tr><td></td><td>Aciertos</td><td></td><td>'+(s.pN?s.p+'/'+s.pN:s.dN?'0/'+s.dN+' sin opinar':'–')+'</td>'+s.col.map((v,ci)=>'<td'+(ci===0?' class="sep"':'')+'>'+(s.n?v+'/'+s.n:'–')+'<span class="cat">'+cat(v,s.pl[ci],s.n)+'</span></td>').join('')+'<td class="sep">'+(num(j.premio)?'<span class="cat">'+eur(j.premio)+'</span>':'')+'</td></tr></tfoot></table>';
+  const m15=P[14]||{};
+  const pm=(v,ok)=>v?'<span class="s '+(ok===true?'ok':ok===false?'ko':'')+'">'+esc(gtxt(v))+'</span>':'<span class="s none">–</span>';
+  h+='<tr class="pleno"><td class="n">15</td><td class="name">'+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'<span class="comp">Pleno al 15 · lo pone KNIME</span></td><td class="prob">'+(num(m15.p1)+num(m15.px)+num(m15.p2)?'<div class="t">'+[m15.p1,m15.px,m15.p2].map(v=>Math.round(num(v))).join(' · ')+'</div>':'')+'</td><td>'+gk(j.plenoK)+'</td><td><span class="s none">·</span></td>'
+    +'<td class="sep" colspan="4"><span class="plk">Pleno de las 4 apuestas '+pm(j.plenoK,s.pl[0])+'</span></td><td class="sep">'+(j.resPleno?sign(gtxt(j.resPleno),'real'):'<span class="s none">·</span>')+'</td></tr>';
+  h+='</tbody><tfoot><tr><td></td><td>Aciertos</td><td></td><td></td><td>'+(s.pN?s.p+'/'+s.pN:s.dN?'0/'+s.dN+' sin opinar':'–')+'</td>'+s.col.map((v,ci)=>'<td'+(ci===0?' class="sep"':'')+'>'+(s.n?v+'/'+s.n:'–')+'<span class="cat">'+cat(v,s.pl[ci],s.n)+'</span></td>').join('')+'<td class="sep">'+(num(j.premio)?'<span class="cat">'+eur(j.premio)+'</span>':'')+'</td></tr></tfoot></table>';
   box.innerHTML=h;
-  $('regla').textContent='Regla de las columnas KNIME: llevan el signo más probable del modelo. Si ese signo no llega al '+num(st.cfg.umbral)+' %, el partido es dudoso: la recomendación de Pacheco va a K1, y K2 y K3 cubren los otros dos signos.';
+  $('regla').textContent='Regla de las columnas KNIME: llevan el signo más probable del modelo. Si ese signo no llega al '+num(st.cfg.umbral)+' %, el partido es dudoso: la recomendación de Pacheco va a K1, y K2 y K3 cubren los otros dos signos. El Pleno al 15 es el que predice KNIME y vale para las 4 apuestas. Goles: 0, 1, 2 o M (3 o más).';
 }
 
 function segHtml(name,val,dis){return '<div class="seg">'+S.map(s=>{const id=name+'_'+(s==='X'?'x':s);return '<input type="radio" name="'+name+'" id="'+id+'" value="'+s+'"'+(val===s?' checked':'')+(dis?' disabled':'')+'><label for="'+id+'">'+s+'</label>'}).join('')+'</div>'}
@@ -392,12 +400,12 @@ function renderRobledo(force){
   if(!j){box.innerHTML='<div class="empty">Cuando haya una jornada cargada, aquí aparecerán sus partidos.</div>';return}
   if(!force&&st.dr&&st.dr.jid===j.id&&st.dr.dirty)return;
   const saved=st.R[j.id]||{};
-  const [a,b]=String(saved.pleno||'-').split('-');st.dr={jid:j.id,s:(saved.s||[]).slice(0,14),pl:a||'',pv:b||'',dirty:false};
+  st.dr={jid:j.id,s:(saved.s||[]).slice(0,14),dirty:false};
   const dis=!canR()||(closed(j)&&!isAdmin()),P=j.partidos||[],d=st.dr;
   let h=lockNote(j,canR(),'Robledo')+'<div class="picks">';
   for(let i=0;i<14;i++){const m=P[i]||{};h+='<div class="pick"><span class="n">'+(i+1)+'</span><span class="who">'+esc(m.l||'—')+' – '+esc(m.v||'—')+(m.c?'<small>'+esc(m.c)+'</small>':'')+'</span>'+segHtml('r'+i,d.s[i]||'',dis)+'</div>'}
   const m15=P[14]||{};
-  h+='</div><div class="plrow"><b>Pleno al 15 · '+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'</b>'+golSel('rPL',d.pl,dis)+'<span>–</span>'+golSel('rPV',d.pv,dis)+'</div>';
+  h+='</div><div class="plrow"><b>Pleno al 15 · '+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'</b><span>lo pone KNIME: '+gk(j.plenoK)+'</span></div>';
   h+='<div class="act"><button type="button" id="rSave"'+(dis?' disabled':'')+'>Guardar la columna de Robledo</button><span class="msg" id="rMsg">'+(saved.at?'Guardada el '+fdate(saved.at)+' · ':'')+d.s.filter(Boolean).length+' de 14 partidos marcados</span></div>';
   box.innerHTML=h;
 }
@@ -427,7 +435,7 @@ function renderHist(){
      +'<td>'+(s.n?'<div class="mini"><div class="m"><i style="width:'+mp*.8+'px"></i>'+pc(s.m,s.mN)+'</div><div class="r"><i style="width:'+rp*.8+'px"></i>'+pc(s.r,s.rN)+'</div></div>':'<span class="note">pendiente</span>')+'</td><td>'+(num(j.premio)?eur(j.premio):'–')+'</td></tr>'}).join('')+'</tbody></table>';
 }
 
-function blankJ(n){return {id:'J'+n,num:n,fecha:'',cierre:'',coste:'',premio:0,plenoK:'',resPleno:'',res:Array(14).fill(''),partidos:Array.from({length:15},()=>({l:'',v:'',c:'',p1:'',px:'',p2:'',o1:'',o2:'',o3:''}))}}
+function blankJ(n){return {id:'J'+n,num:n,fecha:'',cierre:'',coste:'',premio:0,plenoK:'',resPleno:'',res:Array(14).fill(''),partidos:Array.from({length:15},()=>({l:'',v:'',c:'',p1:'',px:'',p2:'',o1:'',o2:'',o3:'',g:''}))}}
 function renderAdmin(force){
   if(!isAdmin())return;
   if(!st.cfgDirty){$('cfPrecio').value=st.cfg.precio;$('cfApu').value=st.cfg.apuestas;$('cfUmb').value=st.cfg.umbral}
@@ -443,13 +451,16 @@ function renderAdmin(force){
   const o=(v,opts)=>opts.map(x=>'<option value="'+x.v+'"'+(String(v||'')===x.v?' selected':'')+'>'+x.t+'</option>').join('');
   const ov=[{v:'',t:'auto'},{v:'1',t:'1'},{v:'X',t:'X'},{v:'2',t:'2'}],rs=[{v:'',t:'–'},{v:'1',t:'1'},{v:'X',t:'X'},{v:'2',t:'2'}],gs=[{v:'',t:'–'}].concat(GOL.map(g=>({v:g,t:g})));
   let h='<div class="jhead"><label>Número<input type="number" data-f="num" id="eNum" value="'+esc(e.num)+'"></label><label>Día de los partidos<input type="date" data-f="fecha" id="eFecha" value="'+esc(e.fecha||'')+'"></label><label>Cierre de apuestas<input type="datetime-local" data-f="cierre" id="eCierre" value="'+esc(e.cierre||'')+'"></label><label>Coste (€)<input type="number" step="0.01" data-f="coste" id="eCoste" placeholder="'+(num(st.cfg.apuestas)*num(st.cfg.precio)).toFixed(2)+'" value="'+esc(e.coste??'')+'"></label><label>Premio cobrado (€)<input type="number" step="0.01" data-f="premio" id="ePremio" value="'+esc(e.premio||'')+'"></label></div>';
-  h+='<label class="note" for="ePaste">Pegar partidos desde KNIME o Excel: una línea por partido con Local; Visitante; P1; PX; P2 (también vale con tabuladores). La línea 15 es el Pleno.</label><textarea id="ePaste" placeholder="Rayo Vallecano;Atlético de Madrid;22;24;54"></textarea><div class="act" style="margin-top:8px"><button type="button" class="ghost" id="ePasteBtn">Rellenar desde el texto</button><span class="msg" id="ePasteMsg"></span></div>';
-  h+='<div class="scroll" style="margin-top:14px"><table class="ed"><thead><tr><th>#</th><th>Local</th><th>Visitante</th><th>P1 %</th><th>PX %</th><th>P2 %</th><th>K1</th><th>K2</th><th>K3</th><th>Real</th></tr></thead><tbody>';
+  h+='<label class="note" for="ePaste">Pegar partidos desde KNIME o Excel: una línea por partido con Local; Visitante; P1; PX; P2; Goles local; Goles visitante (también vale con tabuladores; goles 0, 1, 2 o M). La línea 15 es el Pleno.</label><textarea id="ePaste" placeholder="Rayo Vallecano;Atlético de Madrid;22;24;54;1;2"></textarea><div class="act" style="margin-top:8px"><button type="button" class="ghost" id="ePasteBtn">Rellenar desde el texto</button><span class="msg" id="ePasteMsg"></span></div>';
+  h+='<div class="scroll" style="margin-top:14px"><table class="ed"><thead><tr><th>#</th><th>Local</th><th>Visitante</th><th>P1 %</th><th>PX %</th><th>P2 %</th><th>Goles KNIME</th><th>K1</th><th>K2</th><th>K3</th><th>Real</th></tr></thead><tbody>';
   for(let i=0;i<15;i++){const m=e.partidos[i];
     h+='<tr><td>'+(i+1)+'</td><td><input data-r="'+i+'" data-k="l" id="e'+i+'l" value="'+esc(m.l||'')+'"></td><td><input data-r="'+i+'" data-k="v" id="e'+i+'v" value="'+esc(m.v||'')+'"></td>'
      +['p1','px','p2'].map(k=>'<td><input class="p" inputmode="decimal" data-r="'+i+'" data-k="'+k+'" id="e'+i+k+'" value="'+esc(m[k]??'')+'"></td>').join('');
+    const [gl,gv]=String((i<14?m.g:e.plenoK)||'-').split('-');
+    h+=i<14?'<td class="gsel"><select data-g="'+i+'" id="e'+i+'gl">'+o(gl,gs)+'</select> – <select data-g="'+i+'" id="e'+i+'gv">'+o(gv,gs)+'</select></td>'
+           :'<td class="gsel"><select data-pk="l" id="ePkL">'+o(kl,gs)+'</select> – <select data-pk="v" id="ePkV">'+o(kv,gs)+'</select></td>';
     if(i<14)h+=['o1','o2','o3'].map(k=>'<td><select data-r="'+i+'" data-k="'+k+'" id="e'+i+k+'">'+o(m[k],ov)+'</select></td>').join('')+'<td><select data-res="'+i+'" id="eres'+i+'">'+o(e.res[i],rs)+'</select></td></tr>';
-    else h+='<td colspan="3">Pleno KNIME <select data-pk="l" id="ePkL">'+o(kl,gs)+'</select> – <select data-pk="v" id="ePkV">'+o(kv,gs)+'</select></td><td>Real <select data-rp="l" id="eRpL">'+o(rl,gs)+'</select> – <select data-rp="v" id="eRpV">'+o(rv,gs)+'</select></td></tr>'}
+    else h+='<td colspan="3" class="note">← Pleno al 15 de KNIME (vale para las 4 apuestas)</td><td>Real <select data-rp="l" id="eRpL">'+o(rl,gs)+'</select> – <select data-rp="v" id="eRpV">'+o(rv,gs)+'</select></td></tr>'}
   h+='</tbody></table></div><p class="note">K1, K2 y K3 en «auto» siguen la regla del modelo y la recomendación de Pacheco; elige un signo solo para forzar una casilla.</p>';
   h+='<div class="act"><button type="button" id="edSave">Guardar jornada</button><button type="button" class="ghost" id="edCancel">Descartar cambios</button><span id="edDelBox"><button type="button" class="ghost" id="edDel"'+(st.J[e.id]?'':' hidden')+'>Borrar jornada</button></span><span class="msg" id="edMsg"></span></div>';
   box.innerHTML=h;
@@ -487,7 +498,6 @@ document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.id==='jsel'){st.sel=t.value;st.dr=null;st.dp=null;st.edDirty=false;st.ed=null;render();return}
   if(t.name&&/^r\d+$/.test(t.name)&&st.dr){st.dr.s[+t.name.slice(1)]=t.value;st.dr.dirty=true;const m=$('rMsg');if(m)m.textContent=st.dr.s.filter(Boolean).length+' de 14 partidos marcados · sin guardar';return}
-  if((t.id==='rPL'||t.id==='rPV')&&st.dr){st.dr[t.id==='rPL'?'pl':'pv']=t.value;st.dr.dirty=true;return}
   if(t.name&&/^p\d+$/.test(t.name)&&st.dp){st.dp.s[t.name.slice(1)]=t.value;st.dp.dirty=true;const m=$('pMsg');if(m)m.textContent='Sin guardar';return}
   if(t.id&&t.id.startsWith('cf')){st.cfgDirty=true;return}
   if(st.ed&&t.closest&&t.closest('#edBox'))edField(t);
@@ -503,6 +513,7 @@ function edField(t){
   if(t.dataset.f){e[t.dataset.f]=t.dataset.f==='num'?parseInt(t.value,10)||'':t.value}
   else if(t.dataset.r!=null){e.partidos[+t.dataset.r][t.dataset.k]=t.value}
   else if(t.dataset.res!=null){e.res[+t.dataset.res]=t.value}
+  else if(t.dataset.g!=null){const i=+t.dataset.g,a=$('e'+i+'gl').value,b=$('e'+i+'gv').value;e.partidos[i].g=a&&b?a+'-'+b:''}
   else if(t.dataset.pk){const a=$('ePkL').value,b=$('ePkV').value;e.plenoK=a&&b?a+'-'+b:''}
   else if(t.dataset.rp){const a=$('eRpL').value,b=$('eRpV').value;e.resPleno=a&&b?a+'-'+b:''}
 }
@@ -512,7 +523,7 @@ document.addEventListener('click',async ev=>{
   if(t.id==='reload'){load();return}
   if(t.id==='lOut'){st.who=null;st.pin=null;store.set('quiniela-login',null);st.edDirty=false;st.ed=null;$('lMsg').textContent='Has salido.';render();return}
   if(t.id==='rSave'){const j=cur(),d=st.dr;if(!j||!d)return;t.disabled=true;
-    const ok=await call('robledo',{id:j.id,columna:{s:d.s.slice(0,14).map(v=>v||''),pleno:d.pl&&d.pv?d.pl+'-'+d.pv:''}},'rMsg');
+    const ok=await call('robledo',{id:j.id,columna:{s:d.s.slice(0,14).map(v=>v||'')}},'rMsg');
     t.disabled=false;if(ok){st.dr.dirty=false;render();$('rMsg').textContent='Columna guardada'}return}
   if(t.id==='pSave'){const j=cur(),d=st.dp;if(!j||!d)return;t.disabled=true;
     const ok=await call('pacheco',{id:j.id,columna:{s:d.s,nota:d.nota||''}},'pMsg');
@@ -525,7 +536,8 @@ document.addEventListener('click',async ev=>{
     if(!e.num){$('edMsg').textContent='Falta el número de jornada.';return}
     const id='J'+e.num;
     const data={num:+e.num,fecha:e.fecha||'',cierre:e.cierre||'',coste:e.coste===''||e.coste==null?'':num(e.coste),premio:num(e.premio),plenoK:e.plenoK||'',resPleno:e.resPleno||'',res:e.res.map(v=>v||''),
-      partidos:e.partidos.slice(0,15).map(m=>({l:String(m.l||'').trim(),v:String(m.v||'').trim(),c:m.c||'',p1:m.p1===''||m.p1==null?'':num(m.p1),px:m.px===''||m.px==null?'':num(m.px),p2:m.p2===''||m.p2==null?'':num(m.p2),o1:m.o1||'',o2:m.o2||'',o3:m.o3||''}))};
+      partidos:e.partidos.slice(0,15).map(m=>({l:String(m.l||'').trim(),v:String(m.v||'').trim(),c:m.c||'',p1:m.p1===''||m.p1==null?'':num(m.p1),px:m.px===''||m.px==null?'':num(m.px),p2:m.p2===''||m.p2==null?'':num(m.p2),o1:m.o1||'',o2:m.o2||'',o3:m.o3||'',g:m.g||''}))};
+    data.partidos[14].g=data.plenoK;
     t.disabled=true;
     if(await call('guardarJornada',{id,jornada:data},'edMsg')){st.edDirty=false;st.sel=id;render();$('edMsg').textContent='Jornada guardada'}
     t.disabled=false;return}
@@ -534,7 +546,9 @@ document.addEventListener('click',async ev=>{
   if(t.id==='edDelYes'){if(await call('borrarJornada',{id:st.ed.id},'edMsg')){st.edDirty=false;st.ed=null;st.sel=null;ingest({jornadas:Object.fromEntries(Object.entries(st.J)),robledo:st.R,pacheco:st.P,caja:st.caja});render()}return}
   if(t.id==='ePasteBtn'){const lines=$('ePaste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let n=0;
     lines.slice(0,15).forEach((l,i)=>{const p=l.split(/\t|;/).map(x=>x.trim());const m=st.ed.partidos[i];m.l=p[0]||m.l;m.v=p[1]||m.v;
-      ['p1','px','p2'].forEach((k,q)=>{if(p[2+q]!=null&&p[2+q]!==''){let v=num(p[2+q]);if(v>0&&v<=1)v=Math.round(v*1000)/10;m[k]=v}});n++});
+      ['p1','px','p2'].forEach((k,q)=>{if(p[2+q]!=null&&p[2+q]!==''){let v=num(p[2+q]);if(v>0&&v<=1)v=Math.round(v*1000)/10;m[k]=v}});
+      const gg=x=>{x=String(x==null?'':x).trim().toUpperCase();if(!x)return '';if(x==='M')return 'M';const n=parseInt(x,10);return isNaN(n)?'':n>=3?'M':String(n)};
+      const a=gg(p[5]),b=gg(p[6]);if(a&&b){if(i<14)m.g=a+'-'+b;else st.ed.plenoK=a+'-'+b}n++});
     st.edDirty=true;renderAdmin(true);$('ePasteMsg').textContent=n+' partidos rellenados. Revisa y guarda.';return}
   if(t.dataset.delmov){if(await call('borrarMovimiento',{id:t.dataset.delmov},'mMsg'))render();return}
 });

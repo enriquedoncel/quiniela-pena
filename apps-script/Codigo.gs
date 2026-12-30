@@ -70,8 +70,7 @@ function doPost(e) {
         if (quien === 'Robledo') {
           const s = (Array.isArray(col.s) ? col.s : []).slice(0, 14).map(signo_);
           while (s.length < 14) s.push('');
-          const pleno = String(col.pleno || '');
-          doc = { s: s, pleno: PLENO.test(pleno) ? pleno : '', at: new Date().toISOString() };
+          doc = { s: s, at: new Date().toISOString() };  // el Pleno al 15 lo pone KNIME
         } else {
           const s = {};
           Object.keys(col.s || {}).forEach(function (k) { if (/^\d{1,2}$/.test(k) && +k < 14 && signo_(col.s[k])) s[k] = signo_(col.s[k]); });
@@ -152,9 +151,10 @@ function jornada_(j) {
   const p = (Array.isArray(j.partidos) ? j.partidos : []).slice(0, 15).map(function (m) {
     m = m || {};
     const pr = function (v) { return v === '' || v === null || v === undefined ? '' : Math.min(100, Math.max(0, num_(v))); };
-    return { l: txt_(m.l, 60), v: txt_(m.v, 60), c: txt_(m.c, 40), p1: pr(m.p1), px: pr(m.px), p2: pr(m.p2), o1: signo_(m.o1), o2: signo_(m.o2), o3: signo_(m.o3) };
+    const gl = String(m.g || '');
+    return { l: txt_(m.l, 60), v: txt_(m.v, 60), c: txt_(m.c, 40), p1: pr(m.p1), px: pr(m.px), p2: pr(m.p2), o1: signo_(m.o1), o2: signo_(m.o2), o3: signo_(m.o3), g: PLENO.test(gl) ? gl : '' };
   });
-  while (p.length < 15) p.push({ l: '', v: '', c: '', p1: '', px: '', p2: '', o1: '', o2: '', o3: '' });
+  while (p.length < 15) p.push({ l: '', v: '', c: '', p1: '', px: '', p2: '', o1: '', o2: '', o3: '', g: '' });
   const res = (Array.isArray(j.res) ? j.res : []).slice(0, 14).map(signo_);
   while (res.length < 14) res.push('');
   return {
@@ -216,26 +216,26 @@ function todo_() {
 
 /* ---------- jornada 33 (modelo KNIME optimizado, 22/12/2026) ---------- */
 function J33_() {
-  const fila = function (l, v, c, p1, px, p2) { return { l: l, v: v, c: c, p1: p1, px: px, p2: p2, o1: '', o2: '', o3: '' }; };
+  const fila = function (l, v, c, p1, px, p2, g) { return { l: l, v: v, c: c, p1: p1, px: px, p2: p2, o1: '', o2: '', o3: '', g: g || '' }; };
   return {
     num: 33, fecha: '2027-01-03', cierre: '2027-01-02T14:00', coste: '', premio: 0, plenoK: '0-M', resPleno: '',
     res: ['', '', '', '', '', '', '', '', '', '', '', '', '', ''],
     partidos: [
-      fila('Rayo Vallecano', 'Atlético de Madrid', 'Primera', 22.1, 24.4, 53.5),
-      fila('Levante', 'Valencia', 'Primera', 39.2, 31.2, 29.6),
-      fila('Real Sociedad', 'Osasuna', 'Primera', 51.1, 26, 23),
-      fila('Villarreal', 'Sevilla', 'Primera', 56.1, 21.7, 22.2),
-      fila('Real Madrid', 'Getafe', 'Primera', 84.1, 10.3, 5.6),
-      fila('Málaga', 'Elche', 'Primera', 20.9, 30.9, 48.3),
-      fila('Racing Santander', 'Athletic Club', 'Primera', 23.3, 30.1, 46.6),
-      fila('Celta', 'Deportivo', 'Primera', 46, 30.2, 23.8),
-      fila('Betis', 'Alavés', 'Primera', 56.6, 21.1, 22.3),
-      fila('Girona', 'Sabadell', 'Segunda', 56.4, 26.6, 17),
-      fila('Valladolid', 'Burgos', 'Segunda', 33.2, 32.6, 34.2),
-      fila('Granada', 'Almería', 'Segunda', 35, 32.8, 32.2),
-      fila('Las Palmas', 'Tenerife', 'Segunda', 47.3, 29.2, 23.6),
-      fila('Real Oviedo', 'Castellón', 'Segunda', 20, 26.6, 53.4),
-      fila('Espanyol', 'Barcelona', 'Primera · Pleno al 15', 14.2, 16, 69.8)
+      fila('Rayo Vallecano', 'Atlético de Madrid', 'Primera', 22.1, 24.4, 53.5, '1-2'),
+      fila('Levante', 'Valencia', 'Primera', 39.2, 31.2, 29.6, '1-1'),
+      fila('Real Sociedad', 'Osasuna', 'Primera', 51.1, 26, 23, '1-1'),
+      fila('Villarreal', 'Sevilla', 'Primera', 56.1, 21.7, 22.2, 'M-1'),
+      fila('Real Madrid', 'Getafe', 'Primera', 84.1, 10.3, 5.6, 'M-0'),
+      fila('Málaga', 'Elche', 'Primera', 20.9, 30.9, 48.3, '1-2'),
+      fila('Racing Santander', 'Athletic Club', 'Primera', 23.3, 30.1, 46.6, '1-2'),
+      fila('Celta', 'Deportivo', 'Primera', 46, 30.2, 23.8, '1-1'),
+      fila('Betis', 'Alavés', 'Primera', 56.6, 21.1, 22.3, '1-1'),
+      fila('Girona', 'Sabadell', 'Segunda', 56.4, 26.6, 17, '1-0'),
+      fila('Valladolid', 'Burgos', 'Segunda', 33.2, 32.6, 34.2, '1-1'),
+      fila('Granada', 'Almería', 'Segunda', 35, 32.8, 32.2, '1-1'),
+      fila('Las Palmas', 'Tenerife', 'Segunda', 47.3, 29.2, 23.6, '1-1'),
+      fila('Real Oviedo', 'Castellón', 'Segunda', 20, 26.6, 53.4, '0-1'),
+      fila('Espanyol', 'Barcelona', 'Primera · Pleno al 15', 14.2, 16, 69.8, '0-M')
     ]
   };
 }
