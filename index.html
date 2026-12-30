@@ -41,47 +41,72 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 <header class="band top">
 <style>
-.top{background:var(--pitch);color:#fff}
-.top h1{font-size:clamp(34px,5.4vw,54px)}
-.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
-.jsel{display:flex;gap:10px;align-items:center;font-weight:600}
+.top{position:relative;color:#fff;background:#4fa457;background-image:linear-gradient(90deg,rgba(4,32,16,.5) 0%,rgba(4,32,16,.36) 34%,rgba(4,32,16,.1) 60%,rgba(4,32,16,0) 76%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 560' preserveAspectRatio='xMidYMid slice'%3E%3Crect x='0' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='100' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='200' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='300' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='400' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='500' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='600' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='700' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='800' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='900' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='1000' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='1100' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='1200' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='1300' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.62' stroke-width='4'%3E%3Crect x='40' y='30' width='1320' height='500'/%3E%3Cpath d='M700 30V530'/%3E%3Ccircle cx='700' cy='280' r='85'/%3E%3Crect x='40' y='130' width='190' height='300'/%3E%3Crect x='40' y='210' width='65' height='140'/%3E%3Cpath d='M230 225.2A85 85 0 0 1 230 334.8'/%3E%3Crect x='1170' y='130' width='190' height='300'/%3E%3Crect x='1295' y='210' width='65' height='140'/%3E%3Cpath d='M1170 225.2A85 85 0 0 0 1170 334.8'/%3E%3Cpath d='M40 42A12 12 0 0 0 52 30M1348 30A12 12 0 0 0 1360 42M40 518A12 12 0 0 1 52 530M1348 530A12 12 0 0 1 1360 518'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.62'%3E%3Ccircle cx='700' cy='280' r='5'/%3E%3Ccircle cx='165' cy='280' r='4'/%3E%3Ccircle cx='1235' cy='280' r='4'/%3E%3C/g%3E%3C/svg%3E");background-size:cover,cover;background-position:center,center;padding-bottom:clamp(22px,3vw,40px)}
+.top h1{font-size:clamp(34px,5.4vw,54px);text-shadow:0 2px 14px rgba(0,30,10,.45)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:end}
+.hero-text{padding-bottom:12px}
+.jsel{display:inline-flex;gap:10px;align-items:center;font-weight:600;margin-top:18px;text-shadow:0 1px 6px rgba(0,30,10,.5)}
 .top select,.top input{background:#fff;color:#111;border:0}
 .jsel select{min-width:150px}
-.state{margin:8px 0 0;color:rgba(255,255,255,.82);font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px}
-.kpi{border-top:2px solid rgba(255,255,255,.28);padding-top:10px}
-.kpi b{display:block;font-size:clamp(32px,5vw,56px);font-stretch:115%;font-weight:800;line-height:1}
-.kpi span{display:block;color:rgba(255,255,255,.8);font-size:14px;margin-top:6px}
-.kpi small{color:rgba(255,255,255,.6);font-size:13px}
+.state{margin:8px 0 0;color:rgba(255,255,255,.92);font-size:15px;text-shadow:0 1px 6px rgba(0,30,10,.55)}
+.crew{display:flex;align-items:flex-end;gap:clamp(2px,1vw,14px);margin-right:clamp(0px,2vw,30px)}
+.crew span{position:relative;display:block}
+.crew span::after{content:"";position:absolute;left:8%;right:8%;bottom:-5px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,28,8,.45),rgba(0,28,8,0));z-index:0}
+.crew img{position:relative;z-index:1;display:block;height:clamp(180px,25vw,290px);width:auto;filter:drop-shadow(0 4px 6px rgba(0,25,8,.28))}
+.panel{margin-top:22px;background:rgba(5,36,18,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px clamp(14px,2vw,24px)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{padding-left:14px;border-left:2px solid rgba(255,255,255,.22)}
+.kpi:first-child{padding-left:0;border-left:0}
+.kpi b{display:block;font-size:clamp(30px,4.6vw,52px);font-stretch:115%;font-weight:800;line-height:1}
+.kpi span{display:block;color:rgba(255,255,255,.86);font-size:14px;margin-top:6px}
+.kpi small{color:rgba(255,255,255,.7);font-size:13px}
 .kpi.hot b{color:var(--acc)}
-.login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+.login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
 .login input{width:120px}
 .login button{background:var(--acc);color:#111}
-.login .ghost{color:#fff;border-color:rgba(255,255,255,.4)}
-.login .msg{color:rgba(255,255,255,.85)}
-@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.login .ghost{color:#fff;border-color:rgba(255,255,255,.45)}
+.login .msg{color:rgba(255,255,255,.88)}
+@media(max-width:760px){
+  .top{background-image:linear-gradient(rgba(4,32,16,.34),rgba(4,32,16,.34)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 560' preserveAspectRatio='xMidYMid slice'%3E%3Crect x='0' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='100' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='200' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='300' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='400' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='500' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='600' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='700' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='800' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='900' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='1000' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='1100' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Crect x='1200' y='0' width='100' height='560' fill='%2355ab5b'/%3E%3Crect x='1300' y='0' width='100' height='560' fill='%234c9f53'/%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.62' stroke-width='4'%3E%3Crect x='40' y='30' width='1320' height='500'/%3E%3Cpath d='M700 30V530'/%3E%3Ccircle cx='700' cy='280' r='85'/%3E%3Crect x='40' y='130' width='190' height='300'/%3E%3Crect x='40' y='210' width='65' height='140'/%3E%3Cpath d='M230 225.2A85 85 0 0 1 230 334.8'/%3E%3Crect x='1170' y='130' width='190' height='300'/%3E%3Crect x='1295' y='210' width='65' height='140'/%3E%3Cpath d='M1170 225.2A85 85 0 0 0 1170 334.8'/%3E%3Cpath d='M40 42A12 12 0 0 0 52 30M1348 30A12 12 0 0 0 1360 42M40 518A12 12 0 0 1 52 530M1348 530A12 12 0 0 1 1360 518'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.62'%3E%3Ccircle cx='700' cy='280' r='5'/%3E%3Ccircle cx='165' cy='280' r='4'/%3E%3Ccircle cx='1235' cy='280' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero-text{padding-bottom:0}
+  .crew{justify-content:center;margin:4px 0 0}
+  .crew img{height:clamp(170px,46vw,230px)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi:nth-child(3){padding-left:0;border-left:0}
+}
 </style>
 <div class="wrap">
-  <div class="bar">
-    <div><h1>La quiniela de la peña</h1><p class="state" id="estado">Cargando datos…</p></div>
-    <label class="jsel" for="jsel">Jornada <select id="jsel"></select></label>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>La quiniela de la peña</h1>
+      <p class="state" id="estado">Cargando datos…</p>
+      <label class="jsel" for="jsel">Jornada <select id="jsel"></select></label>
+    </div>
+    <div class="crew" role="img" aria-label="Los tres socios de la peña">
+      <span><img src="img/socio-1.webp" width="148" height="460" alt=""></span>
+      <span><img src="img/socio-2.webp" width="200" height="475" alt=""></span>
+      <span><img src="img/socio-3.webp" width="191" height="505" alt=""></span>
+    </div>
   </div>
-  <div class="kpis">
-    <div class="kpi"><b id="kModelo">–</b><span>acierto del modelo KNIME</span><small id="kModeloN"></small></div>
-    <div class="kpi"><b id="kRobledo">–</b><span>acierto de Robledo</span><small id="kRobledoN"></small></div>
-    <div class="kpi"><b id="kPacheco">–</b><span>acierto de Pacheco en los dudosos</span><small id="kPachecoN"></small></div>
-    <div class="kpi hot"><b id="kGan">–</b><span>ganancias hasta la fecha</span><small id="kGanN"></small></div>
+  <div class="panel">
+    <div class="kpis">
+      <div class="kpi"><b id="kModelo">–</b><span>acierto del modelo KNIME</span><small id="kModeloN"></small></div>
+      <div class="kpi"><b id="kPacheco">–</b><span>acierto de Pacheco en los dudosos</span><small id="kPachecoN"></small></div>
+      <div class="kpi"><b id="kRobledo">–</b><span>acierto de Robledo</span><small id="kRobledoN"></small></div>
+      <div class="kpi hot"><b id="kGan">–</b><span>ganancias hasta la fecha</span><small id="kGanN"></small></div>
+    </div>
+    <form class="login" id="loginForm">
+      <span id="loginOut">
+        <label for="lWho">Entrar como</label>
+        <select id="lWho"><option>Pacheco</option><option>Robledo</option><option>Enrique</option></select>
+        <input id="lPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN">
+        <button type="submit" id="lBtn">Entrar</button>
+      </span>
+      <span id="loginIn" hidden><b id="lName"></b> <button type="button" class="ghost" id="lOut">Salir</button></span>
+      <span class="msg" id="lMsg">Para ver no hace falta entrar. Para rellenar tu parte, entra con tu PIN.</span>
+    </form>
   </div>
-  <form class="login" id="loginForm">
-    <span id="loginOut">
-      <label for="lWho">Entrar como</label>
-      <select id="lWho"><option>Robledo</option><option>Pacheco</option><option>Enrique</option></select>
-      <input id="lPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN">
-      <button type="submit" id="lBtn">Entrar</button>
-    </span>
-    <span id="loginIn" hidden><b id="lName"></b> <button type="button" class="ghost" id="lOut">Salir</button></span>
-    <span class="msg" id="lMsg">Para ver no hace falta entrar. Para rellenar tu parte, entra con tu PIN.</span>
-  </form>
 </div>
 </header>
 
@@ -93,7 +118,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .links button{margin-left:auto;flex:none}
 @media(min-width:900px){.links{position:sticky;top:0}}
 </style>
-<a href="#boleto">Boleto</a><a href="#robledo">Columna de Robledo</a><a href="#pacheco">Columna de Pacheco</a><a href="#historial">Historial</a><a href="#caja">Caja</a><a href="#admin" id="navAdmin" hidden>Administración</a>
+<a href="#boleto">Boleto</a><a href="#pacheco">Columna de Pacheco</a><a href="#robledo">Columna de Robledo</a><a href="#historial">Historial</a><a href="#caja">Caja</a><a href="#admin" id="navAdmin" hidden>Administración</a>
 <button type="button" class="ghost" id="reload">Actualizar</button>
 </nav>
 
@@ -135,7 +160,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 </div>
 </section>
 
-<section class="band" id="robledo" style="background:var(--card)">
+<section class="band" id="pacheco" style="background:var(--card)">
 <style>
 .picks{display:grid;gap:8px}
 .pick{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
@@ -155,17 +180,17 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 @media(max-width:520px){.pick{grid-template-columns:minmax(0,1fr) auto}.pick .n{display:none}}
 </style>
 <div class="wrap">
-  <h2>Columna de Robledo</h2>
-  <p class="sub">Robledo elige 1, X o 2 en cada partido y el resultado del Pleno al 15. Puede cambiarla hasta el cierre.</p>
-  <div id="rBox"></div>
-</div>
-</section>
-
-<section class="band" id="pacheco">
-<div class="wrap">
   <h2>Columna de Pacheco</h2>
   <p class="sub" id="pSub">Pacheco pone su recomendación en los partidos dudosos. Su signo entra en K1, y K2 y K3 cubren los otros dos.</p>
   <div id="pBox"></div>
+</div>
+</section>
+
+<section class="band" id="robledo">
+<div class="wrap">
+  <h2>Columna de Robledo</h2>
+  <p class="sub">Robledo elige 1, X o 2 en cada partido y el resultado del Pleno al 15. Puede cambiarla hasta el cierre.</p>
+  <div id="rBox"></div>
 </div>
 </section>
 
