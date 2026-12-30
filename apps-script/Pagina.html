@@ -91,7 +91,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   </div>
   <div class="panel">
     <div class="kpis">
-      <div class="kpi"><b id="kModelo">–</b><span>acierto del modelo KNIME</span><small id="kModeloN"></small></div>
+      <div class="kpi"><b id="kModelo">–</b><span>acierto del análisis predictivo del modelo de datos</span><small id="kModeloN"></small></div>
       <div class="kpi"><b id="kPacheco">–</b><span>acierto de Pacheco en los dudosos</span><small id="kPachecoN"></small></div>
       <div class="kpi"><b id="kRobledo">–</b><span>acierto de Robledo</span><small id="kRobledoN"></small></div>
       <div class="kpi hot"><b id="kGan">–</b><span>ganancias hasta la fecha</span><small id="kGanN"></small></div>
@@ -157,7 +157,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <p class="sub" id="bSub"></p>
   <div id="bolBox" class="scroll"></div>
   <div class="leg">
-    <span><i class="s ok">1</i> acierto</span><span><i class="s ko">X</i> fallo</span><span><i class="dud">dudoso</i> el modelo no llega al umbral</span><span><i class="s ask">falta</i> Pacheco aún no ha opinado</span><span><i class="s pa">2</i> signo que viene de Pacheco</span><span><b class="gk" style="min-width:0">1 – 2</b> goles que predice KNIME (M = 3 o más)</span>
+    <span><i class="s ok">1</i> acierto</span><span><i class="s ko">X</i> fallo</span><span><i class="dud">dudoso</i> el modelo no llega al umbral</span><span><i class="s ask">falta</i> Pacheco aún no ha opinado</span><span><i class="s pa">2</i> signo que viene de Pacheco</span><span><b class="gk" style="min-width:0">1 – 2</b> previsión de resultado (goles; M = 3 o más)</span>
   </div>
   <p class="note" id="regla"></p>
 </div>
@@ -192,7 +192,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 <section class="band" id="robledo">
 <div class="wrap">
   <h2>Columna de Robledo</h2>
-  <p class="sub">Robledo elige 1, X o 2 en cada uno de los 14 partidos. El Pleno al 15 lo pone KNIME. Puede cambiar su columna hasta el cierre.</p>
+  <p class="sub">Robledo elige 1, X o 2 en cada uno de los 14 partidos. El Pleno al 15 lo pone el análisis predictivo del modelo de datos. Puede cambiar su columna hasta el cierre.</p>
   <div id="rBox"></div>
 </div>
 </section>
@@ -273,7 +273,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 </style>
 <div class="wrap">
   <h2>Administración</h2>
-  <p class="sub">Solo aparece cuando entras como Enrique. Aquí se cargan los partidos y probabilidades de KNIME, los resultados del lunes, los premios y la configuración.</p>
+  <p class="sub">Solo aparece cuando entras como Enrique. Aquí se cargan los partidos y las probabilidades del análisis predictivo del modelo de datos, los resultados del lunes, los premios y la configuración.</p>
   <h3>Configuración</h3>
   <div class="cfg">
     <label>Precio por apuesta (€)<input id="cfPrecio" type="number" step="0.05" min="0"></label>
@@ -365,26 +365,27 @@ function mark(v,x,extra){return sign(v,(x&&v?(v===x?'ok':'ko'):'')+(extra?' '+ex
 
 function renderBoleto(){
   const j=cur(),box=$('bolBox');
-  if(!j){$('bTitle').textContent='Boleto de la jornada';$('bSub').textContent='';box.innerHTML='<div class="empty">Todavía no hay ninguna jornada cargada. Enrique la crea desde Administración con los partidos y las probabilidades de KNIME.</div>';$('regla').textContent='';return}
+  if(!j){$('bTitle').textContent='Boleto de la jornada';$('bSub').textContent='';box.innerHTML='<div class="empty">Todavía no hay ninguna jornada cargada. Enrique la crea desde Administración con los partidos y las probabilidades del análisis predictivo del modelo de datos.</div>';$('regla').textContent='';return}
   const s=stats(j),r=st.R[j.id]||{},res=j.res||[],P=j.partidos||[];
   $('bTitle').textContent='Jornada '+j.num;
   $('bSub').textContent=[j.fecha?'Partidos: '+fdate(j.fecha):'',j.cierre?'Cierre: '+fdate(j.cierre):'',s.n?'Resultados: '+s.n+' de 14':'Sin resultados todavía','Coste: '+eur(coste(j))].filter(Boolean).join(' · ');
-  let h='<table class="bol"><thead><tr><th>#</th><th>Partido</th><th>Modelo 1 · X · 2</th><th>Goles KNIME</th><th>Pacheco</th><th class="sep">K1</th><th>K2</th><th>K3</th><th>Robledo</th><th class="sep">Real</th></tr></thead><tbody>';
+  let h='<table class="bol"><thead><tr><th>#</th><th>Partido</th><th>Análisis predictivo 1 · X · 2</th><th>Previsión de resultados</th><th class="sep">K1</th><th>K2</th><th>K3</th><th class="sep">Pacheco</th><th>Robledo</th><th class="sep">Real</th></tr></thead><tbody>';
   for(let i=0;i<14;i++){const m=P[i]||{},c=cols(j,i),x=res[i]||'';
     const p=[num(m.p1),num(m.px),num(m.p2)],tot=p[0]+p[1]+p[2]||1,mxi=p.indexOf(Math.max(...p));
     h+='<tr><td class="n">'+(i+1)+'</td><td class="name">'+esc(m.l||'—')+' – '+esc(m.v||'—')+(c.dud?'<span class="dud">dudoso</span>':'')+(m.c?'<span class="comp">'+esc(m.c)+'</span>':'')+'</td>'
      +'<td class="prob">'+(p[0]+p[1]+p[2]?'<div class="t">'+p.map((v,k)=>k===mxi?'<b>'+Math.round(v)+'</b>':Math.round(v)).join(' · ')+'</div><div class="stk">'+p.map(v=>'<i style="width:'+(v/tot*100)+'%"></i>').join('')+'</div>':'<span class="note">sin datos</span>')+'</td>'
      +'<td>'+gk(m.g)+'</td>'
-     +'<td>'+(c.dud?(c.pa?mark(c.pa,x):'<span class="s ask">falta</span>'):'<span class="s none">·</span>')+'</td>'
      +c.k.map((v,ci)=>'<td'+(ci===0?' class="sep"':'')+'>'+mark(v,x,(ci===0&&c.pa&&v===c.pa)?'pa':'')+'</td>').join('')
+     +'<td class="sep">'+(c.dud?(c.pa?mark(c.pa,x):'<span class="s ask">falta</span>'):'<span class="s none">·</span>')+'</td>'
      +'<td>'+mark((r.s||[])[i]||'',x)+'</td><td class="sep">'+(x?sign(x,'real'):'<span class="s none">·</span>')+'</td></tr>'}
   const m15=P[14]||{};
   const pm=(v,ok)=>v?'<span class="s '+(ok===true?'ok':ok===false?'ko':'')+'">'+esc(gtxt(v))+'</span>':'<span class="s none">–</span>';
-  h+='<tr class="pleno"><td class="n">15</td><td class="name">'+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'<span class="comp">Pleno al 15 · lo pone KNIME</span></td><td class="prob">'+(num(m15.p1)+num(m15.px)+num(m15.p2)?'<div class="t">'+[m15.p1,m15.px,m15.p2].map(v=>Math.round(num(v))).join(' · ')+'</div>':'')+'</td><td>'+gk(j.plenoK)+'</td><td><span class="s none">·</span></td>'
-    +'<td class="sep" colspan="4"><span class="plk">Pleno de las 4 apuestas '+pm(j.plenoK,s.pl[0])+'</span></td><td class="sep">'+(j.resPleno?sign(gtxt(j.resPleno),'real'):'<span class="s none">·</span>')+'</td></tr>';
-  h+='</tbody><tfoot><tr><td></td><td>Aciertos</td><td></td><td></td><td>'+(s.pN?s.p+'/'+s.pN:s.dN?'0/'+s.dN+' sin opinar':'–')+'</td>'+s.col.map((v,ci)=>'<td'+(ci===0?' class="sep"':'')+'>'+(s.n?v+'/'+s.n:'–')+'<span class="cat">'+cat(v,s.pl[ci],s.n)+'</span></td>').join('')+'<td class="sep">'+(num(j.premio)?'<span class="cat">'+eur(j.premio)+'</span>':'')+'</td></tr></tfoot></table>';
+  h+='<tr class="pleno"><td class="n">15</td><td class="name">'+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'<span class="comp">Pleno al 15 · lo pone el análisis predictivo del modelo de datos</span></td><td class="prob">'+(num(m15.p1)+num(m15.px)+num(m15.p2)?'<div class="t">'+[m15.p1,m15.px,m15.p2].map(v=>Math.round(num(v))).join(' · ')+'</div>':'')+'</td><td>'+gk(j.plenoK)+'</td>'
+    +'<td class="sep" colspan="5"><span class="plk">Pleno de las 4 apuestas '+pm(j.plenoK,s.pl[0])+'</span></td><td class="sep">'+(j.resPleno?sign(gtxt(j.resPleno),'real'):'<span class="s none">·</span>')+'</td></tr>';
+  const fc=ci=>'<td'+(ci===0?' class="sep"':'')+'>'+(s.n?s.col[ci]+'/'+s.n:'–')+'<span class="cat">'+cat(s.col[ci],s.pl[ci],s.n)+'</span></td>';
+  h+='</tbody><tfoot><tr><td></td><td>Aciertos</td><td></td><td></td>'+fc(0)+fc(1)+fc(2)+'<td class="sep">'+(s.pN?s.p+'/'+s.pN:s.dN?'0/'+s.dN+' sin opinar':'–')+'</td>'+fc(3)+'<td class="sep">'+(num(j.premio)?'<span class="cat">'+eur(j.premio)+'</span>':'')+'</td></tr></tfoot></table>';
   box.innerHTML=h;
-  $('regla').textContent='Regla de las columnas KNIME: llevan el signo más probable del modelo. Si ese signo no llega al '+num(st.cfg.umbral)+' %, el partido es dudoso: la recomendación de Pacheco va a K1, y K2 y K3 cubren los otros dos signos. El Pleno al 15 es el que predice KNIME y vale para las 4 apuestas. Goles: 0, 1, 2 o M (3 o más).';
+  $('regla').textContent='Regla de las columnas K1, K2 y K3: llevan el signo más probable del análisis predictivo del modelo de datos. Si ese signo no llega al '+num(st.cfg.umbral)+' %, el partido es dudoso: la recomendación de Pacheco va a K1, y K2 y K3 cubren los otros dos signos. El Pleno al 15 es la previsión de resultado del análisis predictivo del modelo de datos y vale para las 4 apuestas. Goles: 0, 1, 2 o M (3 o más).';
 }
 
 function segHtml(name,val,dis){return '<div class="seg">'+S.map(s=>{const id=name+'_'+(s==='X'?'x':s);return '<input type="radio" name="'+name+'" id="'+id+'" value="'+s+'"'+(val===s?' checked':'')+(dis?' disabled':'')+'><label for="'+id+'">'+s+'</label>'}).join('')+'</div>'}
@@ -405,7 +406,7 @@ function renderRobledo(force){
   let h=lockNote(j,canR(),'Robledo')+'<div class="picks">';
   for(let i=0;i<14;i++){const m=P[i]||{};h+='<div class="pick"><span class="n">'+(i+1)+'</span><span class="who">'+esc(m.l||'—')+' – '+esc(m.v||'—')+(m.c?'<small>'+esc(m.c)+'</small>':'')+'</span>'+segHtml('r'+i,d.s[i]||'',dis)+'</div>'}
   const m15=P[14]||{};
-  h+='</div><div class="plrow"><b>Pleno al 15 · '+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'</b><span>lo pone KNIME: '+gk(j.plenoK)+'</span></div>';
+  h+='</div><div class="plrow"><b>Pleno al 15 · '+esc(m15.l||'—')+' – '+esc(m15.v||'—')+'</b><span>lo pone el análisis predictivo del modelo de datos: '+gk(j.plenoK)+'</span></div>';
   h+='<div class="act"><button type="button" id="rSave"'+(dis?' disabled':'')+'>Guardar la columna de Robledo</button><span class="msg" id="rMsg">'+(saved.at?'Guardada el '+fdate(saved.at)+' · ':'')+d.s.filter(Boolean).length+' de 14 partidos marcados</span></div>';
   box.innerHTML=h;
 }
@@ -429,9 +430,9 @@ function renderPacheco(force){
 function renderHist(){
   const js=jlist();
   if(!js.length){$('hBox').innerHTML='<div class="empty">El historial empieza con la primera jornada.</div>';return}
-  $('hBox').innerHTML='<table class="hist"><thead><tr><th>Jornada</th><th>Pacheco</th><th>K1</th><th>K2</th><th>K3</th><th>Robledo</th><th>Modelo vs Robledo</th><th>Premio</th></tr></thead><tbody>'+js.map(j=>{const s=stats(j);
+  $('hBox').innerHTML='<table class="hist"><thead><tr><th>Jornada</th><th>K1</th><th>K2</th><th>K3</th><th>Pacheco</th><th>Robledo</th><th>Modelo de datos vs Robledo</th><th>Premio</th></tr></thead><tbody>'+js.map(j=>{const s=stats(j);
     const c=v=>s.n?v+'/'+s.n:'–',mp=s.mN?s.m/s.mN*100:0,rp=s.rN?s.r/s.rN*100:0;
-    return '<tr><td><b>J'+esc(j.num)+'</b><br><span class="note">'+fdate(j.fecha)+'</span></td><td>'+(s.pN?s.p+'/'+s.pN:'–')+'</td>'+s.col.map((v,ci)=>'<td>'+c(v)+'<span class="cat">'+cat(v,s.pl[ci],s.n)+'</span></td>').join('')
+    return '<tr><td><b>J'+esc(j.num)+'</b><br><span class="note">'+fdate(j.fecha)+'</span></td>'+[0,1,2].map(ci=>'<td>'+c(s.col[ci])+'<span class="cat">'+cat(s.col[ci],s.pl[ci],s.n)+'</span></td>').join('')+'<td>'+(s.pN?s.p+'/'+s.pN:'–')+'</td><td>'+c(s.col[3])+'<span class="cat">'+cat(s.col[3],s.pl[3],s.n)+'</span></td>'
      +'<td>'+(s.n?'<div class="mini"><div class="m"><i style="width:'+mp*.8+'px"></i>'+pc(s.m,s.mN)+'</div><div class="r"><i style="width:'+rp*.8+'px"></i>'+pc(s.r,s.rN)+'</div></div>':'<span class="note">pendiente</span>')+'</td><td>'+(num(j.premio)?eur(j.premio):'–')+'</td></tr>'}).join('')+'</tbody></table>';
 }
 
@@ -451,8 +452,8 @@ function renderAdmin(force){
   const o=(v,opts)=>opts.map(x=>'<option value="'+x.v+'"'+(String(v||'')===x.v?' selected':'')+'>'+x.t+'</option>').join('');
   const ov=[{v:'',t:'auto'},{v:'1',t:'1'},{v:'X',t:'X'},{v:'2',t:'2'}],rs=[{v:'',t:'–'},{v:'1',t:'1'},{v:'X',t:'X'},{v:'2',t:'2'}],gs=[{v:'',t:'–'}].concat(GOL.map(g=>({v:g,t:g})));
   let h='<div class="jhead"><label>Número<input type="number" data-f="num" id="eNum" value="'+esc(e.num)+'"></label><label>Día de los partidos<input type="date" data-f="fecha" id="eFecha" value="'+esc(e.fecha||'')+'"></label><label>Cierre de apuestas<input type="datetime-local" data-f="cierre" id="eCierre" value="'+esc(e.cierre||'')+'"></label><label>Coste (€)<input type="number" step="0.01" data-f="coste" id="eCoste" placeholder="'+(num(st.cfg.apuestas)*num(st.cfg.precio)).toFixed(2)+'" value="'+esc(e.coste??'')+'"></label><label>Premio cobrado (€)<input type="number" step="0.01" data-f="premio" id="ePremio" value="'+esc(e.premio||'')+'"></label></div>';
-  h+='<label class="note" for="ePaste">Pegar partidos desde KNIME o Excel: una línea por partido con Local; Visitante; P1; PX; P2; Goles local; Goles visitante (también vale con tabuladores; goles 0, 1, 2 o M). La línea 15 es el Pleno.</label><textarea id="ePaste" placeholder="Rayo Vallecano;Atlético de Madrid;22;24;54;1;2"></textarea><div class="act" style="margin-top:8px"><button type="button" class="ghost" id="ePasteBtn">Rellenar desde el texto</button><span class="msg" id="ePasteMsg"></span></div>';
-  h+='<div class="scroll" style="margin-top:14px"><table class="ed"><thead><tr><th>#</th><th>Local</th><th>Visitante</th><th>P1 %</th><th>PX %</th><th>P2 %</th><th>Goles KNIME</th><th>K1</th><th>K2</th><th>K3</th><th>Real</th></tr></thead><tbody>';
+  h+='<label class="note" for="ePaste">Pegar partidos desde el modelo de datos o desde Excel: una línea por partido con Local; Visitante; P1; PX; P2; Goles local; Goles visitante (también vale con tabuladores; goles 0, 1, 2 o M). La línea 15 es el Pleno.</label><textarea id="ePaste" placeholder="Rayo Vallecano;Atlético de Madrid;22;24;54;1;2"></textarea><div class="act" style="margin-top:8px"><button type="button" class="ghost" id="ePasteBtn">Rellenar desde el texto</button><span class="msg" id="ePasteMsg"></span></div>';
+  h+='<div class="scroll" style="margin-top:14px"><table class="ed"><thead><tr><th>#</th><th>Local</th><th>Visitante</th><th>P1 %</th><th>PX %</th><th>P2 %</th><th>Previsión de resultado</th><th>K1</th><th>K2</th><th>K3</th><th>Real</th></tr></thead><tbody>';
   for(let i=0;i<15;i++){const m=e.partidos[i];
     h+='<tr><td>'+(i+1)+'</td><td><input data-r="'+i+'" data-k="l" id="e'+i+'l" value="'+esc(m.l||'')+'"></td><td><input data-r="'+i+'" data-k="v" id="e'+i+'v" value="'+esc(m.v||'')+'"></td>'
      +['p1','px','p2'].map(k=>'<td><input class="p" inputmode="decimal" data-r="'+i+'" data-k="'+k+'" id="e'+i+k+'" value="'+esc(m[k]??'')+'"></td>').join('');
@@ -460,7 +461,7 @@ function renderAdmin(force){
     h+=i<14?'<td class="gsel"><select data-g="'+i+'" id="e'+i+'gl">'+o(gl,gs)+'</select> – <select data-g="'+i+'" id="e'+i+'gv">'+o(gv,gs)+'</select></td>'
            :'<td class="gsel"><select data-pk="l" id="ePkL">'+o(kl,gs)+'</select> – <select data-pk="v" id="ePkV">'+o(kv,gs)+'</select></td>';
     if(i<14)h+=['o1','o2','o3'].map(k=>'<td><select data-r="'+i+'" data-k="'+k+'" id="e'+i+k+'">'+o(m[k],ov)+'</select></td>').join('')+'<td><select data-res="'+i+'" id="eres'+i+'">'+o(e.res[i],rs)+'</select></td></tr>';
-    else h+='<td colspan="3" class="note">← Pleno al 15 de KNIME (vale para las 4 apuestas)</td><td>Real <select data-rp="l" id="eRpL">'+o(rl,gs)+'</select> – <select data-rp="v" id="eRpV">'+o(rv,gs)+'</select></td></tr>'}
+    else h+='<td colspan="3" class="note">← Pleno al 15 del análisis predictivo del modelo de datos (vale para las 4 apuestas)</td><td>Real <select data-rp="l" id="eRpL">'+o(rl,gs)+'</select> – <select data-rp="v" id="eRpV">'+o(rv,gs)+'</select></td></tr>'}
   h+='</tbody></table></div><p class="note">K1, K2 y K3 en «auto» siguen la regla del modelo y la recomendación de Pacheco; elige un signo solo para forzar una casilla.</p>';
   h+='<div class="act"><button type="button" id="edSave">Guardar jornada</button><button type="button" class="ghost" id="edCancel">Descartar cambios</button><span id="edDelBox"><button type="button" class="ghost" id="edDel"'+(st.J[e.id]?'':' hidden')+'>Borrar jornada</button></span><span class="msg" id="edMsg"></span></div>';
   box.innerHTML=h;
